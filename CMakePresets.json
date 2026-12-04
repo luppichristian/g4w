@@ -1,25 +1,43 @@
 {
   "version": 6,
-  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "cmakeMinimumRequired": { "major": 3, "minor": 31, "patch": 4 },
   "configurePresets": [
     {
       "name": "win-mock-debug",
       "generator": "Visual Studio 17 2022",
       "architecture": "x64",
-      "binaryDir": "${sourceDir}/out/mock debug"
+      "toolset": "v143,version=14.42.34433",
+      "cacheVariables": { "CMAKE_SYSTEM_VERSION": "10.0.22621.0" },
+      "binaryDir": "${sourceDir}/out/pinned mock debug"
     },
     {
       "name": "win-mock-release",
       "inherits": "win-mock-debug",
-      "binaryDir": "${sourceDir}/out/mock release"
+      "binaryDir": "${sourceDir}/out/pinned mock release"
+    },
+    {
+      "name": "win-cuda-debug",
+      "inherits": "win-mock-debug",
+      "binaryDir": "${sourceDir}/out/cuda debug",
+      "cacheVariables": { "G4W_WITH_CUDA": "ON" }
+    },
+    {
+      "name": "win-cuda-release",
+      "inherits": "win-mock-release",
+      "binaryDir": "${sourceDir}/out/cuda release",
+      "cacheVariables": { "G4W_WITH_CUDA": "ON" }
     }
   ],
   "buildPresets": [
     { "name": "win-mock-debug", "configurePreset": "win-mock-debug", "configuration": "Debug" },
-    { "name": "win-mock-release", "configurePreset": "win-mock-release", "configuration": "Release" }
+    { "name": "win-mock-release", "configurePreset": "win-mock-release", "configuration": "Release" },
+    { "name": "win-cuda-debug", "configurePreset": "win-cuda-debug", "configuration": "Debug" },
+    { "name": "win-cuda-release", "configurePreset": "win-cuda-release", "configuration": "Release" }
   ],
   "testPresets": [
     { "name": "win-mock-debug", "configurePreset": "win-mock-debug", "configuration": "Debug" },
-    { "name": "win-mock-release", "configurePreset": "win-mock-release", "configuration": "Release" }
+    { "name": "win-mock-release", "configurePreset": "win-mock-release", "configuration": "Release" },
+    { "name": "win-cuda-debug", "configurePreset": "win-cuda-debug", "configuration": "Debug" },
+    { "name": "win-cuda-release", "configurePreset": "win-cuda-release", "configuration": "Release" }
   ]
 }

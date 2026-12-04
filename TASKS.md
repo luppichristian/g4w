@@ -62,9 +62,12 @@ Every row of [SPEC §16](SPEC.md#16-acceptance-and-implementation-gates) must be
   Create the three static targets and g4w executable with C17, x64, strict warnings for owned code and mock Debug/Release presets. Build from a clean path with spaces. Link a smoke CLI against both libraries and run a nonempty CTest suite.
   Evidence — 2026-12-04 · MSVC 19.42.34435, Windows SDK 10.0.22621, CMake 3.31.4 · configure/build/ctest `win-mock-debug` and `win-mock-release` · both built in new `out/mock debug` and `out/mock release` paths; 1/1 smoke test passed per preset (T01, core). Initial smoke failed with missing executable before implementation; toolchain pinning belongs to T02.
 
-- [ ] **T02 · Make builds reproducible**\
+- [x] **T02 · Make builds reproducible**\
   Needs T01 · `core` · `cmake/`, `third_party/`, CI configuration\
   Pin toolchains, dependency sources, hashes, license metadata and offline cache behavior. Add matching CUDA presets alongside the mock presets, dependency integrity checks and Windows CI. Corrupt an archive and verify rejection. Rebuild offline after explicit population.
+  Evidence — 2026-12-04 · MSVC 19.42.34435 / SDK 10.0.22621 / CMake 3.31.4 / CUDA 13.3.33 · mock Debug and Release with cached SQLite: 5/5 tests each; CUDA Debug and Release bootstrap: 4/4 each. Modified SQLite archive and extracted header were rejected; a subsequent clean extraction built and passed.
+  Evidence — 2026-12-04 · explicit cache population followed by a preconfigured NMake Debug build in a disposable AppContainer with zero token capabilities and embedded debug symbols · 5/5 tests passed; the host loopback control connected while the isolated connection timed out. Log: `out/T02 isolated pinned/isolated.log`. This offline proof used a different generator and debug format from the standard VS presets.
+  Limitations — Visual Studio discovery failed inside AppContainer; Ninja could not create a named pipe; NMake with program-database debug information timed out. Its CMake source verifier also exited `0xc0000005` intermittently under AppContainer (reproduced in `out/T02 isolated final/nmake-repeat.log`); 20 direct verifier runs passed. The cause remains unknown. Hosted CI has not run, and CUDA presets only detect the toolkit. These probes do not qualify T06 confinement or inference.
 
 - [x] **T03 · Define shared primitives**\
   Needs T01 · `core` · `src/core/`, `include/g4w/`\

@@ -1,0 +1,39 @@
+name: Windows mock
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  mock:
+    runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [win-mock-debug, win-mock-release]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Provision pinned CMake
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'cmake.zip'
+          Invoke-WebRequest 'https://github.com/Kitware/CMake/releases/download/v3.31.4/cmake-3.31.4-windows-x86_64.zip' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne '1d6dd9b965dae78996fbb1d9de7603c0b532a54553c9d31492a5baec78444c86') { throw 'CMake archive checksum mismatch' }
+          Expand-Archive $archive -DestinationPath $env:RUNNER_TEMP
+          (Join-Path $env:RUNNER_TEMP 'cmake-3.31.4-windows-x86_64/bin') | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Provision pinned MSVC
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe"
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $vs) { throw 'Visual Studio with C++ tools is required' }
+          $installer = "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vs_installer.exe"
+          $p = Start-Process $installer -Wait -PassThru -ArgumentList @('modify', '--installPath', "`"$vs`"", '--add', 'Microsoft.VisualStudio.Component.VC.14.42.17.12.x86.x64', '--add', 'Microsoft.VisualStudio.Component.Windows11SDK.22621', '--quiet', '--norestart')
+          if ($p.ExitCode -notin @(0, 3010)) { throw "Visual Studio installer failed: $($p.ExitCode)" }
+      - name: Populate verified dependency cache
+        shell: pwsh
+        run: cmake "-DCACHE_DIR=$PWD/out/dependency cache" -P cmake/populate-cache.cmake
+      - name: Configure
+        run: cmake --preset ${{ matrix.preset }} -DG4W_WITH_SQLITE=ON
+      - name: Build
+        run: cmake --build --preset ${{ matrix.preset }}
+      - name: Test
+        run: ctest --preset ${{ matrix.preset }} --output-on-failure --no-tests=error
