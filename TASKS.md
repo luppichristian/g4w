@@ -66,9 +66,10 @@ Every row of [SPEC §16](SPEC.md#16-acceptance-and-implementation-gates) must be
   Needs T01 · `core` · `cmake/`, `third_party/`, CI configuration\
   Pin toolchains, dependency sources, hashes, license metadata and offline cache behavior. Add matching CUDA presets alongside the mock presets, dependency integrity checks and Windows CI. Corrupt an archive and verify rejection. Rebuild offline after explicit population.
 
-- [ ] **T03 · Define shared primitives**\
+- [x] **T03 · Define shared primitives**\
   Needs T01 · `core` · `src/core/`, `include/g4w/`\
   Implement checked arithmetic, bounded spans, errors, immutable buffers, generation-tagged handles, monotonic clocks and cancellable queues. Test overflow, allocation failure, stale IDs, recycling and shutdown with producers blocked.
+  Evidence — 2026-12-04 · MSVC 19.42.34435 / Windows SDK 10.0.22621 · mock Debug and Release, CTest T03 core suite; compiler `/analyze` and `/fsanitize=address` focused executables · checked arithmetic, allocation failure, stale handle reuse, cancellation and blocked-producer shutdown passed. Logs and binaries under ignored `out/`.
 
 - [ ] **T04 · Load one stock model**\
   Needs T02, T03 · `gpu` · `src/inference/backend/`, `benchmarks/inference/`\
