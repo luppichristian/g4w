@@ -1,0 +1,354 @@
+# g4w implementation backlog
+
+[Release plan](PLAN.md) · [Normative specification](SPEC.md) · [Contributor instructions](AGENTS.md)
+
+**Start with T01.** All entries are open. The directory names below are intended destinations, not a claim that those paths exist. Each entry names prerequisites, a test label, files to work in and a result to demonstrate. Where prerequisites repeat via another task they signal an integration boundary.
+
+## How to use this file
+
+- Pick an unchecked task whose **Needs** entries have passed. Independent tasks can proceed separately when owners and files do not conflict. Never use an unchecked prerequisite as proof of a working interface.
+- Before editing, name the failure or observable behavior and write the smallest relevant test or reproduction. Implement the slice, run it, then check the nearest integration boundary. Give CTest cases the task ID and the named label. Evaluation and packaging tasks may use a recorded runner instead. See [AGENTS.md](AGENTS.md) for the command contract.
+- Check a box only after its proof passes. Append a short evidence line under the task with the date, build or source identity, command, result and redacted log or manifest path. Record actual failures, blocked dependencies and next steps without checking the box. Reopen superseded evidence and its affected dependents.
+- **One task, one local Git commit.** Commit each verified task separately, including its checkbox and evidence. Begin the subject with its ID, for example `T01 Bootstrap the native C17 build`. Never batch multiple tasks into a single commit. Follow [AGENTS.md](AGENTS.md#one-commit-per-task) for staging and handoff.
+- **Runtime path** requires T01–T19 and T22–T68. T20–T21 and T69–T70 are separate research work. Start P2 early, alongside P3 when appropriate. A blocked experiment stays open. Record its disposition before T59. Major backend specialization requires the P2 experiment and a positive investment decision. Stock qualification and ordinary integration can proceed without trained weights.
+- Gates accumulate. Completing a vertical slice does not certify release safety. Use the matrix below to find the required evidence. Track additional work by appending stable IDs rather than renumbering existing references.
+
+## Specification coverage
+
+| SPEC requirement | Implementation and proof |
+|---|---|
+| G4W-01, G4W-02, G4W-02A | T01–T03, T18, T44, T49, T68 |
+| G4W-03, G4W-03A | T24–T27, T32, T52 |
+| G4W-04, G4W-04A, G4W-04B | T12–T18, T24, T27, T50–T53 |
+| G4W-05, G4W-05A | T15, T37–T39, T46 |
+| G4W-06, G4W-06A | T04–T05, T55 |
+| G4W-07, G4W-07A | T10–T11, T56–T58 |
+| G4W-08, G4W-08A | T05, T55–T59 |
+| G4W-09, G4W-09A, G4W-09B | T16–T17, T35–T36, T40–T42, T50–T52 |
+| G4W-10, G4W-10A | T06, T08, T31, T33–T34, T41–T44, T47, T60 |
+| G4W-11, G4W-11A, G4W-11B, G4W-11C, G4W-11D | T22–T25, T28–T30, T32, T61 |
+| G4W-12, G4W-12A | T31, T45–T46 |
+| G4W-13 | T47–T49, T62, T64 |
+| G4W-14, G4W-14A | T19–T21, T55, T70 |
+| G4W-15, G4W-15A | T07–T09, T18–T19, T53–T54, T59, T65, T69 |
+| G4W-16, G4W-17 | T09, T18, T21, T32, T49, T54, T59–T70 |
+
+## Release evidence index
+
+Every row of [SPEC §16](SPEC.md#16-acceptance-and-implementation-gates) must be reconciled in T67. These are the primary proofs. Include supporting prerequisites when their evidence affects the result.
+
+| Mandatory gate | Evidence tasks |
+|---|---|
+| Platform/model | T04, T05, T55, T63 |
+| Atomic reasoning | T13, T14, T18, T50, T56 |
+| Goal controller | T24, T26, T32, T52 |
+| Concurrency | T10, T27, T29, T56, T58 |
+| Inference correctness | T11, T57, T58, T59 |
+| Virtual context | T15, T37, T38, T39 |
+| Coding/verification | T35, T36, T40, T41, T42, T49, T65 |
+| Security/integrations | T06, T08, T33, T34, T43, T44, T47, T60 |
+| Capabilities | T38, T43, T44, T45 |
+| Scoped memory | T28, T29, T30, T32 |
+| Capability routing | T31, T45, T46 |
+| Persistence/CLI | T22, T23, T25, T30, T47, T48, T61, T64 |
+| Reliability/performance | T54, T59, T66 |
+| Search integrity | T17, T24, T50, T52, T61 |
+| Verification | T08, T41, T51, T52, T65 |
+
+## P0 · Build, hardware and safety
+
+- [ ] **T01 · Bootstrap the native build**\
+  Needs none · `core` · `CMakeLists.txt`, `CMakePresets.json`, `src/`, `include/g4w/`\
+  Create the three static targets and g4w executable with C17, x64, strict warnings for owned code and mock Debug/Release presets. Build from a clean path with spaces. Link a smoke CLI against both libraries and run a nonempty CTest suite.
+
+- [ ] **T02 · Make builds reproducible**\
+  Needs T01 · `core` · `cmake/`, `third_party/`, CI configuration\
+  Pin toolchains, dependency sources, hashes, license metadata and offline cache behavior. Add matching CUDA presets alongside the mock presets, dependency integrity checks and Windows CI. Corrupt an archive and verify rejection. Rebuild offline after explicit population.
+
+- [ ] **T03 · Define shared primitives**\
+  Needs T01 · `core` · `src/core/`, `include/g4w/`\
+  Implement checked arithmetic, bounded spans, errors, immutable buffers, generation-tagged handles, monotonic clocks and cancellable queues. Test overflow, allocation failure, stale IDs, recycling and shutdown with producers blocked.
+
+- [ ] **T04 · Load one stock model**\
+  Needs T02, T03 · `gpu` · `src/inference/backend/`, `benchmarks/inference/`\
+  Pin llama.cpp and a provisional GGUF manifest. Verify model, template, tokenizer and hashes before load. Compare token IDs, rendered boundaries and reference outputs. Reject mismatches and record exact build and device information.
+
+- [ ] **T05 · Audit device placement and capacity**\
+  Needs T04 · `gpu` · `benchmarks/inference/`, `src/inference/backend/`\
+  Inspect every tensor including embeddings and output, transfers, WDDM budgets, effective slots and KV layouts. Run a long request among short ones. Label stock exceptions and test native overrides. Keep failed pairings out of release manifests.
+
+- [ ] **T06 · Prove a confined compiler path**\
+  Needs T02, T03 · `security` · `src/harness/tools/`, `tests/security/`\
+  Run a disposable CMake build and generated test under OS-backed isolation with a trusted supervisor. Prove writes outside the fixture, inherited secrets, unintended network and surviving descendants are denied. Fail closed when confinement breaks.
+
+- [ ] **T07 · Define the evaluation corpus**\
+  Needs T01 · `eval` · `benchmarks/harness/`, `tests/fixtures/`\
+  Pin licensed small and multi-file repositories, task and lineage splits, expected failures, independent oracles and reset hashes. Include a harmful split and a task needing deep planning. Replay fixture creation twice and compare manifests.
+
+- [ ] **T08 · Build protected grading and traces**\
+  Needs T03, T06, T07 · `eval` · `benchmarks/harness/`, `tests/security/`\
+  Separate visible diagnostics from hidden grading. Record versioned runs, operation lineage, environment, resource use and outcomes. Reject forged output and modified graders. Demonstrate a failing control and a known-good control without grade leakage.
+
+- [ ] **T09 · Freeze the stock baseline**\
+  Needs T05, T08 · `eval` · `benchmarks/inference/`, `benchmarks/harness/`\
+  Use a fixture-only stock runner to measure direct execution and cold/warm primitives on target hardware. Freeze baseline distributions, minimum useful thresholds, comparison regimes and censoring rules before tuning. Record an explicit P0 decision, including placement exceptions and sandbox viability.
+
+## P1 · Recursive proof on isolated fixtures
+
+- [ ] **T10 · Specify asynchronous request ownership**\
+  Needs T03 · `core` · `include/g4w/`, `src/inference/`, `tests/unit/`\
+  Implement a deterministic fake executor with per-item bulk acceptance, retained buffers, generational IDs, terminal reservations and cancellation. Saturate output, race shutdown and cancellation, and prove exactly one terminal event per accepted item in process.
+
+- [ ] **T11 · Implement the four inference operations**\
+  Needs T04, T10 · `gpu` · `src/inference/`, `tests/integration/`\
+  Connect the stock native adapter to decide, score, extract and generate. Validate boundary tokens, normalized scores, grammar completion, stop handling, limits and request-local RNG. Compare with full reference logits, including ties and multi-token options.
+
+- [ ] **T12 · Define typed graph inputs**\
+  Needs T03, T07 · `graph` · `src/harness/graph/`, `tests/unit/`\
+  Define goal, criterion, task, attempt, artifact, edge and reduction contracts with a temporary store. Validate untrusted proposals and criterion coverage. Reject malformed expansions, inaccessible evidence, stale nodes and cycles without partial insertion.
+
+- [ ] **T13 · Execute a lazy AND/OR graph**\
+  Needs T10, T12 · `graph` · `src/harness/graph/`, `tests/integration/`\
+  Implement iterative expansion, ready counts, required children, OR eligibility, waiting parents and bounded fan-in. With eight live slots run a 10,000-level deterministic chain and a wide lazy fan-out. Check no lost obligations or native stack growth.
+
+- [ ] **T14 · Decompose planning itself**\
+  Needs T11, T13, T15 · `graph` · `src/harness/graph/`, `profiles/`, `tests/fixtures/`\
+  Use the same model for local questions, invariant discovery, rival partitions and independent coverage review. Implement bounded action selection, tool proposals and typed expansion validation. Exercise an incomplete first plan, repeated planner question and joint-context escalation. Trace every requirement to checks without one global plan call.
+
+- [ ] **T15 · Assemble fresh fixture contexts**\
+  Needs T07, T12 · `context` · `src/harness/context/`, `tests/fixtures/`\
+  Expose exact input ranges, a scoped fact store and token-budgeted prompts. Preserve mandatory evidence, trim optional context and reject impossible requests. Rebuild a child prompt without its parent transcript and compare evidence identity.
+
+- [ ] **T16 · Run competing fixture patches**\
+  Needs T06, T08, T15 · `work` · `src/harness/workspace/`, `src/harness/verify/`\
+  Use disposable authorized fixtures only. Apply bounded edits with expected bytes in isolated copies, run baseline and changed tests and preserve both diffs. Detect a locally successful patch that fails integrated checks. Prove source files remain untouched.
+
+- [ ] **T17 · Exercise provisional selection and reversal**\
+  Needs T13, T16 · `graph` · `src/harness/graph/`, `src/harness/verify/`\
+  Integrate one eligible attempt while siblings run. Refute it with a new development test, reopen a score-pruned alternative, repair one obligation and retain valid siblings. Assert no stale winner or dropped mandatory child.
+
+- [ ] **T18 · Demonstrate real recursive work**\
+  Needs T09, T14, T17 · `eval` · `benchmarks/harness/`, `tests/integration/`\
+  Run A and B plus direct, few-large-agent, fixed-split and failure-triggered controls. Use actual model decisions and a multi-file fixture. Replay a failed plan and recovery. Record integrated outcome, phase costs, failure classes and a P1 decision even if quality falls.
+
+## P2 · Protocol and early policy experiments
+
+- [ ] **T19 · Stabilize the operation protocol**\
+  Needs T18 · `eval` · `include/g4w/`, `benchmarks/harness/`, `training/`\
+  Version actions, evidence, reductions, verifier labels, template and trace conversion. Run oracle-assisted planner, retrieval, leaf and integration diagnostics. Reject future evidence or hidden labels in prompts. Freeze P2 inputs and the first post-baseline split.
+
+- [ ] **T20 · Compare models and training controls**\
+  Needs T19 · `research` · `training/`, `benchmarks/harness/`\
+  Measure feasible model sizes and quantizations. Use licensed data and matched prompt-only, coding-only and decomposition SFT controls. Include direct wins, deep wins and failed plans. Check split leakage, opt-in and memory before scaling. Record manifests and negative results.
+
+- [ ] **T21 · Qualify or reject a trained artifact**\
+  Needs T20 · `research` · `training/`, `benchmarks/inference/`\
+  Export, quantize and retest through the Windows adapter. Compare integrated holdout quality, protocol validity, tool safety, memory and speed. Exercise fallback to the original manifest. Record the P2 decision and diagnose regressions before any major backend specialization.
+
+## P3 · Durable controller and scoped memory
+
+- [ ] **T22 · Create the durable store**\
+  Needs T12, T19 · `store` · `src/harness/store/`, `tests/integration/`\
+  Implement schema versions, workspace identity, serialized transactions, indexes, bounded readers and migrations. Run the P1 store contract suite against SQLite. Interrupt migration and prove recovery from a verified backup without losing a goal.
+
+- [ ] **T23 · Publish immutable artifacts**\
+  Needs T22 · `store` · `src/harness/store/`, `tests/integration/`\
+  Stream, hash, flush, publish and then commit references. Interrupt each boundary and run concurrent readers with collection. Detect missing or corrupt payloads, quarantine affected claims and reclaim only unreferenced files.
+
+- [ ] **T24 · Checkpoint recursive execution**\
+  Needs T17, T23 · `store` · `src/harness/store/`, `src/harness/graph/`\
+  Persist attempts, consumers, cursors, pruning proofs, comparison and incumbent atomically where coupled. Crash during expansion, selection and refutation. Restore the eligible frontier and rerun T17 across restart, including an invalidated bound.
+
+- [ ] **T25 · Journal effects and usage**\
+  Needs T22 · `store` · `src/harness/store/`, `src/harness/tools/`\
+  Persist grants, intent, outcomes, checked counters and reservations before dependent work. Inject a disconnect after a non-idempotent operation. Require reconciliation, prevent double charging and preserve unknown usage conservatively across restarts.
+
+- [ ] **T26 · Implement lifecycle and stopping**\
+  Needs T24, T25 · `graph` · `src/harness/graph/`, `tests/unit/`\
+  Implement all goal outcomes, open opportunities, effort, atomicity and watchdogs. Test medium, max with ultra, repeated failures, optional unavailability, mandatory blockers, explicit limits and policy changes. Verify max can continue after success and can stop with documented evidence.
+
+- [ ] **T27 · Bound and fairly schedule the frontier**\
+  Needs T24, T25 · `graph` · `src/harness/graph/`, `tests/stress/`\
+  Implement lazy enumeration, incremental priority, descendant and completion reserves, backpressure and root fairness. Exercise deep and wide graphs with several active goals, a slow consumer and cancellation. Assert progress, bounded memory and no orphaned work.
+
+- [ ] **T28 · Scope shared memory**\
+  Needs T22, T23 · `store` · `src/harness/store/`, `tests/security/`\
+  Implement typed queries, provenance, contradictions, revision status, explicit promotions and authorized transcript pagination. Test identical paths under different trust identities, speculative branches and cross-goal disclosure denial. Return unknown for incomplete absence queries.
+
+- [ ] **T29 · Coalesce compatible investigations**\
+  Needs T25, T27, T28 · `graph` · `src/harness/graph/`, `tests/integration/`\
+  Check canonical identity after hashes, subscriptions, cycle detection, funding and retry ownership. Cancel a producer or last consumer. Preserve independent samples and effectful calls. Keep cross-goal sharing off by default and reject unsupported opt-ins.
+
+- [ ] **T30 · Control retention and recovery**\
+  Needs T23, T25, T28 · `store` · `src/harness/store/`, `tests/stress/`\
+  Bound WAL readers, compact history, paginate evidence and implement inspection, export and deletion across derived caches. Simulate quota exhaustion and a slow reader. Preserve required evidence or block explicitly. Verify deletion consequences and backup exclusions.
+
+- [ ] **T31 · Implement configuration and grants**\
+  Needs T19, T25 · `core` · `src/harness/config/`, `src/harness/tools/`\
+  Parse schema 3, migrate schema 2 logical caps, resolve defaults and validate CLI overrides. Pin manifests and trust roots. Reject ambiguous paths, incompatible fields, inherited permission escalation and untrusted project overrides. Test revocation on queued work.
+
+- [ ] **T32 · Pass durable-controller integration**\
+  Needs T26, T27, T29, T30, T31 · `store` · `tests/integration/`, `tests/stress/`\
+  Run multi-goal mixed search through pause, forced termination, changed workspace, revoked permission and resume. Check replay safety, counters, stale evidence and independent best results. Save P3 recovery traces and unblock real-work integration.
+
+## P4 · Tools, editing and real repositories
+
+- [ ] **T33 · Enforce workspace boundaries**\
+  Needs T06, T31 · `security` · `src/harness/workspace/`, `tests/security/`\
+  Authorize opened file identities under approved roots. Exercise links, junctions, hard links, alternate streams, device and network paths, Unicode ambiguity and replacement races. Deny escapes and overlapping writers across concurrent goals or application instances.
+
+- [ ] **T34 · Supervise tools and descendants**\
+  Needs T25, T33 · `security` · `src/harness/tools/`, `tests/security/`\
+  Centralize typed schemas, capability intersections, grants, journal, redaction, process sandbox, deadlines, leases and cancellation. Test hostile build scripts, environment substitution, leaked handles, child trees, network denial and mid-call revocation. Require explicit trusted exceptions where permitted.
+
+- [ ] **T35 · Capture a dirty base snapshot**\
+  Needs T23, T33 · `work` · `src/harness/workspace/`, `tests/fixtures/`\
+  Represent Git index and working bytes separately. Include relevant authorized untracked and ignored inputs, submodules, large files, build flags and exclusions. Repeat on a non-Git directory. Change one file during capture and require a consistent retry or blocker.
+
+- [ ] **T36 · Create isolated candidates**\
+  Needs T34, T35 · `work` · `src/harness/workspace/`, `tests/security/`\
+  Create disposable overlays or copies pinned to a snapshot. Prevent writes to shared refs, metadata, siblings and live paths. Crash during creation and cleanup. Prove only owned resources are reclaimed and user modifications survive.
+
+- [ ] **T37 · Stream and index authorized sources**\
+  Needs T15, T28, T35 · `context` · `src/harness/context/`, `providers/`, `tests/fixtures/`\
+  Implement checked byte ranges, encoding, hierarchy, lexical and FTS5 search, coverage and fallback for §5 formats. Process a generated supported stream larger than RAM with bounded resident memory. Verify Markdown fences, malformed documents and unreadable spans without silent truncation.
+
+- [ ] **T38 · Resolve semantic source locations**\
+  Needs T34, T37 · `context` · `providers/`, `src/harness/context/`\
+  Qualify a structural parser and C/C++ semantic provider using actual build flags. Translate negotiated positions, isolate branches and track incremental revisions. Test duplicate symbols, Unicode, changed flags, stale replies and fallback without a language server.
+
+- [ ] **T39 · Invalidate and rebuild evidence**\
+  Needs T29, T37, T38 · `context` · `src/harness/context/`, `src/harness/store/`\
+  Track complete dependencies, membership and absence queries. Insert a previously missing definition and invalidate consumers. Preserve unrelated findings only with proof. Verify full-coverage requests, compact prompt reconstruction, bounded aggregation and mandatory joint escalation.
+
+- [ ] **T40 · Apply surgical candidate edits**\
+  Needs T34, T36, T38 · `work` · `src/harness/workspace/`, `tests/integration/`\
+  Support §9.1 typed edit operations, new files, revision and old-byte checks, disjoint parallel patches, conflicts and explicit whole-file permission. Edit a symbol in a file larger than context. Compare untouched bytes, encoding and line endings exactly.
+
+- [ ] **T41 · Protect integrated verification**\
+  Needs T08, T34, T36 · `work` · `src/harness/verify/`, `providers/`, `tests/security/`\
+  Execute qualified build, test, debugging and benchmark commands under a trusted supervisor. Capture tool, environment, logs, baseline and integrated revision. Test tampering, grader substitution, a failing baseline and a forged success message. Reject unverifiable outcomes.
+
+- [ ] **T42 · Journal application and discard**\
+  Needs T24, T25, T40, T41 · `work` · `src/harness/workspace/`, `tests/integration/`\
+  Bind approval to exact destination, snapshot and integrated diff. Revalidate at apply, journal per-file progress, preserve the index and recheck published content. Inject crashes and concurrent user edits at every step. Reconcile without overwriting newer changes. Test denial and isolated discard.
+
+- [ ] **T43 · Implement MCP over local stdio**\
+  Needs T31, T34 · `tools` · `src/harness/tools/`, `providers/`, `tests/integration/`\
+  Pin protocol revisions. Negotiate and discover, validate calls and results, paginate, cancel, reconnect and reuse compatible instances. Support opt-in research via authorized provider tools with explicit disclosure checks. Test network-off defaults, one real server plus malformed messages, unsolicited callbacks, disconnect after mutation and bounded bulk loads. Never retry an unknown write blindly.
+
+- [ ] **T44 · Unify providers and extensions**\
+  Needs T34, T43 · `tools` · `src/harness/tools/`, `providers/`, `include/g4w/`\
+  Map native and MCP tools to one policy and revision contract. Implement a size/version-checked extension ABI and isolated host. Swap a provider without rebuilding core. Test an incompatible DLL, unauthorized load, host crash and malicious provider patch.
+
+- [ ] **T45 · Ship profiles and skills**\
+  Needs T31, T44 · `tools` · `profiles/`, `skills/`, `src/harness/config/`\
+  Implement profile inheritance, effective hashes, bounded Agent Skills discovery, safe references and registered templates. Ship procedures for exploration, decomposition, coding, debugging, testing, review, optimization and optional research. Swap a workflow, reject cycles and deny automatic scripts.
+
+- [ ] **T46 · Route minimal capabilities**\
+  Needs T11, T39, T45 · `tools` · `src/harness/tools/`, `src/harness/context/`\
+  Resolve explicit, deterministic and cached mappings first. Add constrained routing for ambiguity, permission-checked lazy activation and compact schema injection. Test a malicious catalog, missing capability, oversize instructions and revoked routes. Compare overhead and selection failures.
+
+- [ ] **T47 · Build the trusted terminal**\
+  Needs T10, T26, T31 · `cli` · `src/cli/`, `tests/security/`\
+  Implement native Unicode input, bracketed paste, multiline, history, resize, attachments, cancellation and nonblocking rendering. Separate approval input from content. Stream split escape sequences, fake prompts, bidi controls and slow output. Assert no unintended commands, grants or stalled completion.
+
+- [ ] **T48 · Wire the coding loop and every §13 command**\
+  Needs T30, T32, T42, T46, T47 · `cli` · `src/cli/`, `tests/integration/`\
+  Connect natural-language goals to real discovery, proposal, tool, repair and verification requests. Cover goal focus, pause, resume, limits, task and quality inspection, staged review, permissions, skills, providers, model drain and reload, history, export, forget and exit. Test first Ctrl-C, stop alias, forced exit, no-grant defaults and one complete recorded terminal session.
+
+- [ ] **T49 · Qualify internal daily use**\
+  Needs T32, T39, T42, T46, T48 · `work` · `tests/integration/`, `benchmarks/harness/`\
+  Run the PLAN walkthrough with a real model on disposable existing C and C++ repositories and a non-Git fixture. Include denied apply, external edits, a missing tool and restart. Use a placement-qualified provisional model. Verify accepted bytes independently and capture time, cost, failures and P4 decision.
+
+## P5 · Search quality and verification
+
+- [ ] **T50 · Scale multi-plan exploration**\
+  Needs T49 · `graph` · `src/harness/graph/`, `skills/`, `tests/integration/`\
+  Diversify decompositions, strategies and repair hypotheses. Exercise parent integration during child search, dormant branch resumption, sibling reuse and cross-plan combinations. Trace why every alternative was selected, deferred or pruned under the same objective.
+
+- [ ] **T51 · Build the recursive verifier**\
+  Needs T41, T49 · `work` · `src/harness/verify/`, `skills/`, `tests/fixtures/`\
+  Derive independent checks per criterion, generate counterexamples, track scoped regressions and repeat noisy cases under recorded seeds. Inject intermittent failures and self-serving tests. Preserve conflicting evidence and prevent passing by selective reruns.
+
+- [ ] **T52 · Compare and repair verified candidates**\
+  Needs T50, T51 · `graph` · `src/harness/graph/`, `src/harness/verify/`\
+  Enforce hard criteria before preferences. Compare under equivalent checks, surface incomparable candidates and requalify merged results. Interrupt winner replacement, change a premise and recover a pruned branch. Confirm local repair preserves unaffected facts and rejects stale passes.
+
+- [ ] **T53 · Measure quality at increasing effort**\
+  Needs T52 · `eval` · `benchmarks/harness/`, `benchmarks/inference/`\
+  Run §15.5 depth, width, verifier and repair ablations, including max with ultra. Plot integrated success versus time and compute. Measure correlated errors, any-pass versus selected-pass, overhead and plateau. Keep oracle diagnostics separate from deployable results.
+
+- [ ] **T54 · Select search defaults**\
+  Needs T53 · `eval` · `profiles/`, `benchmarks/harness/`\
+  Choose defaults on validation under P0 thresholds and publish rejected settings locally. Recheck harmful splits, useful depth, mandatory checks and stopping behavior. Record P5 go/no-go, unresolved quality losses and representative replay traces for optimization.
+
+## P6 · Production inference
+
+- [ ] **T55 · Freeze the production pairing**\
+  Needs T05, T11, T54 · `gpu` · `src/inference/backend/`, `benchmarks/inference/`\
+  Compare feasible qualified models, precision and slots against quality and useful throughput. Audit final weights, transfer behavior, effective context and memory reserves. Pin one default and a rollback manifest. Prove no silent offload or second resident model during switching.
+
+- [ ] **T56 · Schedule mixed work safely**\
+  Needs T27, T55 · `gpu` · `src/inference/`, `tests/stress/`\
+  Implement bulk admission, pooled metadata, continuous batches, fair short/normal/long service, chunked prefill and reserved decode progress. Run thousands of operations with at least 1,024 live logical handles and slow consumers. Check starvation, queue saturation and resource reclamation.
+
+- [ ] **T57 · Qualify exact prefix reuse**\
+  Needs T39, T55 · `gpu` · `src/inference/`, `tests/integration/`\
+  Cache rendered segments, boundary-safe tokens and compatible KV prefixes. Test fork, copy-on-write, position, authorization, adapters, steering identity, eviction, continuation and replay. Compare decisions, scores and generated histories against cold reference within declared tolerances.
+
+- [ ] **T58 · Recover interrupted mixed batches**\
+  Needs T56, T57 · `gpu` · `src/inference/`, `tests/stress/`\
+  Track committed versus submitted positions, RNG, sampler and grammar state. Inject partial microbatch failure, cancellation, OOM and device loss. Discard unproven state and replay. Check output ordering, exactly one terminal per accepted live request and no duplicated visible tokens.
+
+- [ ] **T59 · Tune from observed bottlenecks**\
+  Needs T58 · `gpu` · `benchmarks/inference/`, `src/inference/`\
+  Run §15.1 sweeps, including grouped decisions, output rows, cache pressure and provider overlap. Compare stock and tuned under identical semantics. Record P2 status before specialized work. Compare A–D and, if trained, E–F on validation. Keep stock when gains are unproven. Freeze tested settings and regression tolerances.
+
+## P7 · Release qualification
+
+- [ ] **T60 · Run the adversarial suite**\
+  Needs T44, T48, T52, T58 · `security` · `tests/security/`, `tests/fuzz/`\
+  Fuzz bounded parsers, schemas, edit anchors, transport frames and API sizes. Run hostile repositories, provider substitution, grant races, transcript isolation, terminal spoofing and path escapes. Retain minimized regressions and require clean static analysis and supported sanitizer runs.
+
+- [ ] **T61 · Run end-to-end fault injection**\
+  Needs T49, T52, T58 · `store` · `tests/integration/`, `tests/stress/`\
+  Kill the process at durable boundaries including artifact publication, patch application and incumbent reversal. Exhaust disk, interrupt migrations, change policy and remove a provider. Reconcile outcomes against the ledger. Verify resume or a precise safe blocker.
+
+- [ ] **T62 · Prepare offline setup and operator guide**\
+  Needs T02, T48, T55 · `cli` · `README.md`, `docs/`, `packaging/`\
+  Document qualified prerequisites, trust, explicit model import and checksum verification, first goal, review, limits, interruption, backups, rollback and troubleshooting. Implement actionable preflight diagnostics. Follow the guide with missing weights, incompatible driver and no network.
+
+- [ ] **T63 · Build a reproducible candidate**\
+  Needs T59, T60, T61, T62 · `release` · `packaging/`, `cmake/`, CI configuration\
+  Build a clean Release archive, runtime dependencies, providers, profiles, skills, examples, licenses, dependency inventory, symbols and checksums. Exclude private traces, secrets and unapproved weights. Rebuild from pinned inputs and explain or eliminate nondeterministic differences.
+
+- [ ] **T64 · Test install, upgrade and rollback**\
+  Needs T63 · `release` · `tests/packaging/`, `docs/`\
+  Install as a standard user on a clean Windows machine without source or build cache. Run from a Unicode path offline. Upgrade a populated earlier candidate, interrupt migration, restore backup and roll back. Remove binaries without deleting projects or history.
+
+- [ ] **T65 · Grade real work blind**\
+  Needs T63 · `eval` · `benchmarks/harness/`, `tests/integration/`\
+  Run packaged walkthrough and frozen release strata on untouched licensed repositories. Grade submitted hashes independently. Report absolute success, exclusions, uncertainty, cost, failures and comparison with frozen controls. Reject unmet floors and do not tune against this holdout.
+
+- [ ] **T66 · Soak the exact candidate**\
+  Needs T63 · `release` · `tests/stress/`, `benchmarks/inference/`\
+  Run 24–72 hours on the reference machine with mixed goals, large history, pressure, cancellation and restart. Log bounded queues, handle growth, thermal behavior, WAL, memory trends and progress. Investigate growth and repeat affected tests after changes.
+
+- [ ] **T67 · Audit each release gate**\
+  Needs T64, T65, T66 · `release` · `docs/release/`, `tests/`\
+  Complete every mandatory §16 row with current build and environment hashes, commands, logs and reviewer disposition. Check optional-feature evidence, outstanding defects, blocked experiments, thresholds and rollback. Fail the audit if evidence is missing, stale or simulated for a real target.
+
+- [ ] **T68 · Prepare the first usable release**\
+  Needs T67 · `release` · `packaging/`, `docs/release/`\
+  Assemble the audited archive, checksum, release notes, known limitations, qualified matrix, redacted results and rollback guide. Verify the final archive hash against T63 and repeat a clean smoke run. Leave external publication to explicit authorization.
+
+## P7 comparison and P8 research
+
+- [ ] **T69 · Run the frontier comparison when authorized**\
+  Needs T19, T54 · `research` · `benchmarks/sonnet/`, `benchmarks/harness/`\
+  Pin the comparator, API version, inputs, cost ceiling and allowed data. Run §15 matched controls or record an access blocker. Report uncertainties, strata and absolute gaps. No Sonnet-relative milestone without the actual approved comparison.
+
+- [ ] **T70 · Plan subsequent policy experiments**\
+  Needs T21, T54 · `research` · `training/`, `benchmarks/harness/`\
+  Use observed failures to choose one experiment and preregister promotion and rollback criteria on fresh splits. Compare expert iteration, preference learning, steering or recursive RL only when justified. Keep model and data provenance and reject unsupported claims.
