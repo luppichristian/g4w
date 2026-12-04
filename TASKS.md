@@ -83,9 +83,10 @@ Every row of [SPEC §16](SPEC.md#16-acceptance-and-implementation-gates) must be
   Needs T02, T03 · `security` · `src/harness/tools/`, `tests/security/`\
   Run a disposable CMake build and generated test under OS-backed isolation with a trusted supervisor. Prove writes outside the fixture, inherited secrets, unintended network and surviving descendants are denied. Fail closed when confinement breaks.
 
-- [ ] **T07 · Define the evaluation corpus**\
+- [x] **T07 · Define the evaluation corpus**\
   Needs T01 · `eval` · `benchmarks/harness/`, `tests/fixtures/`\
   Pin licensed small and multi-file repositories, task and lineage splits, expected failures, independent oracles and reset hashes. Include a harmful split and a task needing deep planning. Replay fixture creation twice and compare manifests.
+  Evidence — 2026-12-04 · corpus v1, pinned Git revisions and SHA-256 manifest · `python benchmarks/harness/test_corpus.py` passed two creation/reset checks; `python benchmarks/harness/validate_corpus.py --output "out/T07 validation 4"` rejected all three baselines and passed all three reference controls. The reserved blind-family fixture and its oracle are public, not a blind release holdout; see `benchmarks/harness/README.md`.
 
 - [ ] **T08 · Build protected grading and traces**\
   Needs T03, T06, T07 · `eval` · `benchmarks/harness/`, `tests/security/`\

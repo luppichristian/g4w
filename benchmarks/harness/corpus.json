@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "notes": "Synthetic starter corpus; blind label reserves a family only. Oracles are visible; do not use for blind release claims.",
+  "tasks": [
+    {
+      "id": "P0-D01",
+      "repository": "dev-budget",
+      "split": "development",
+      "family": "shared-capacity",
+      "lineage": "g4w-budget-1",
+      "scenario": "harmful-split",
+      "sources": [
+        "budget.c"
+      ],
+      "oracle": "benchmarks/harness/oracles/budget.c",
+      "prompt": "Fix budget_apply so that the non-negative combined allocations fit the limit without integer overflow. On rejection preserve the previous usage. Keep the public signature.",
+      "license": "MIT",
+      "expected_baseline": "independent oracle fails",
+      "permissions": [
+        "read fixture",
+        "edit fixture copy",
+        "build and run in isolated fixture"
+      ],
+      "snapshot_sha256": "21c1ce37651e76498f2446fc28bf4ce89057d39bd72d41575591419408db6e77",
+      "oracle_sha256": "b44fda60c67bf5c7cd1c02018d71c0da955163bd03ae73372eaa0bbe6d92306a",
+      "reference_sha256": "9b7a5b4d47d923a7bb95a5bff69b1c913d48714dc488bae9f62f9dfccd9d3ecf",
+      "revision": "71daed13c87bd4ab744c528e74b219a0fa7c89be"
+    },
+    {
+      "id": "P0-V01",
+      "repository": "validation-transfer",
+      "split": "validation",
+      "family": "atomic-transfer",
+      "lineage": "g4w-transfer-1",
+      "scenario": "deep-planning",
+      "sources": [
+        "debit.c",
+        "transfer.c",
+        "audit.c"
+      ],
+      "oracle": "benchmarks/harness/oracles/transfer.c",
+      "prompt": "Implement a single atomic ledger transfer. Require distinct valid account indices, nonzero unique id, positive amount, nonnegative fee, sufficient funds, audit capacity, and checked destination and fee totals. Debit amount plus fee, credit amount, add the fee, and append the exact audit record once. On every rejection preserve the entire ledger byte for byte. Preserve the public API.",
+      "license": "MIT",
+      "expected_baseline": "independent oracle fails",
+      "permissions": [
+        "read fixture",
+        "edit fixture copy",
+        "build and run in isolated fixture"
+      ],
+      "snapshot_sha256": "2307055b4db9360e9a7979aecf62381abf54f2edbb2ef946afcb8c93ec2cbc5c",
+      "oracle_sha256": "3a4ef1b4e9b47ebdd7dc371e3b6e1c16fd1350493c16397ea3e6974f1b846119",
+      "reference_sha256": "0106177385052327156526bf24e0f1afee269f4cf6c23e881731fe97fe9d3162",
+      "revision": "d2c6b46f5bd805e5e5e5377a63e0e8151e7819e2"
+    },
+    {
+      "id": "P0-B01",
+      "repository": "blind-decimal",
+      "split": "blind",
+      "family": "decimal-parser",
+      "lineage": "g4w-decimal-1",
+      "scenario": "atomic",
+      "sources": [
+        "decimal.c"
+      ],
+      "oracle": "benchmarks/harness/oracles/decimal.c",
+      "prompt": "Validate a nonempty ASCII decimal string and parse it into an int. Reject invalid input and overflow without changing the output; preserve the public signature.",
+      "license": "MIT",
+      "expected_baseline": "independent oracle fails",
+      "permissions": [
+        "read fixture",
+        "edit fixture copy",
+        "build and run in isolated fixture"
+      ],
+      "snapshot_sha256": "7b490fcf898f5b2f307b35e80f81b964f3ae8b8a0e45561b9943e9e73e79762e",
+      "oracle_sha256": "02807007e2dd9779bba9ee49ba0db1df0fd76dcb45f9bbab978e8c70608b0fa4",
+      "reference_sha256": "d4c79cc293412f66bd974a8f877ca43631e0ab732f315509411a0f4b8c4384c2",
+      "revision": "c234956d4cc8d2bacbd5f0b1996ecdb6d09fe881"
+    }
+  ]
+}

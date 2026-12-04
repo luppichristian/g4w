@@ -1,0 +1,3 @@
+/tests/fixtures/corpus/** text eol=lf
+/benchmarks/harness/oracles/*.c text eol=lf
+/benchmarks/harness/reference/*.c text eol=lf
