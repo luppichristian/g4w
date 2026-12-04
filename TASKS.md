@@ -57,9 +57,10 @@ Every row of [SPEC §16](SPEC.md#16-acceptance-and-implementation-gates) must be
 
 ## P0 · Build, hardware and safety
 
-- [ ] **T01 · Bootstrap the native build**\
+- [x] **T01 · Bootstrap the native build**\
   Needs none · `core` · `CMakeLists.txt`, `CMakePresets.json`, `src/`, `include/g4w/`\
   Create the three static targets and g4w executable with C17, x64, strict warnings for owned code and mock Debug/Release presets. Build from a clean path with spaces. Link a smoke CLI against both libraries and run a nonempty CTest suite.
+  Evidence — 2026-12-04 · MSVC 19.42.34435, Windows SDK 10.0.22621, CMake 3.31.4 · configure/build/ctest `win-mock-debug` and `win-mock-release` · both built in new `out/mock debug` and `out/mock release` paths; 1/1 smoke test passed per preset (T01, core). Initial smoke failed with missing executable before implementation; toolchain pinning belongs to T02.
 
 - [ ] **T02 · Make builds reproducible**\
   Needs T01 · `core` · `cmake/`, `third_party/`, CI configuration\

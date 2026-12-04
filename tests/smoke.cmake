@@ -1,0 +1,11 @@
+if(NOT DEFINED G4W_EXECUTABLE)
+  message(FATAL_ERROR "G4W_EXECUTABLE is required")
+endif()
+execute_process(COMMAND "${G4W_EXECUTABLE}" RESULT_VARIABLE result
+  OUTPUT_VARIABLE output ERROR_VARIABLE error)
+if(NOT result STREQUAL "0")
+  message(FATAL_ERROR "g4w failed (${result}): ${error}")
+endif()
+if(NOT output STREQUAL "g4w bootstrap: harness=1 inference=1\n")
+  message(FATAL_ERROR "Unexpected output: ${output}")
+endif()

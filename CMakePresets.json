@@ -1,0 +1,25 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "win-mock-debug",
+      "generator": "Visual Studio 17 2022",
+      "architecture": "x64",
+      "binaryDir": "${sourceDir}/out/mock debug"
+    },
+    {
+      "name": "win-mock-release",
+      "inherits": "win-mock-debug",
+      "binaryDir": "${sourceDir}/out/mock release"
+    }
+  ],
+  "buildPresets": [
+    { "name": "win-mock-debug", "configurePreset": "win-mock-debug", "configuration": "Debug" },
+    { "name": "win-mock-release", "configurePreset": "win-mock-release", "configuration": "Release" }
+  ],
+  "testPresets": [
+    { "name": "win-mock-debug", "configurePreset": "win-mock-debug", "configuration": "Debug" },
+    { "name": "win-mock-release", "configurePreset": "win-mock-release", "configuration": "Release" }
+  ]
+}
