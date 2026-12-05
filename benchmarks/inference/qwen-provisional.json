@@ -1,0 +1,33 @@
+{
+  "status": "experimental; not qualified for tool prompts or production",
+  "model": {
+    "repository": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+    "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+    "file": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+    "size_bytes": 4683073536,
+    "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c",
+    "license": "Apache-2.0",
+    "tokenizer_metadata_range": { "offset": 664, "size": 5930882, "sha256": "c96c866673fa75dcf72ea4a641fe7725dba6a29c59aae5e86e847748b763d3f0" },
+    "embedded_template_utf8_range": { "offset": 5931589, "size": 2509, "sha256": "d5495a1e5db0611132a97e46a65dbb64a642a499421228b9c8b93229097fa9a4" }
+  },
+  "publisher_reference": {
+    "repository": "Qwen/Qwen2.5-Coder-7B-Instruct",
+    "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+    "tokenizer_json_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "tokenizer_config_json_sha256": "959e7f1d9a1b7641a6d6ce05ca97b75c7894fcb66cbe5a040406458fb1128ee4",
+    "chat_template_utf8_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f"
+  },
+  "known_mismatch": "The GGUF template doubles the braces in the tool-call example; the publisher template uses single braces. Plain chat renders equally for the measured fixture; tool prompts differ and are not qualified.",
+  "stock_tokenizer_mismatch": "Unmodified pinned llama.cpp interprets the ordinary Qwen </s> token as a control/end token. The publisher tokenizer returns [522, 82, 29], while stock returns [128247]. The adapter rejects that behavior; the tracked patch preserves ordinary Qwen2 tokens.",
+  "backend": {
+    "repository": "https://github.com/ggml-org/llama.cpp",
+    "commit": "8b8de44c287ae2390adbb7a6d7e251f514602c43",
+    "source_archive_sha256": "2bd200466c1221eaf93b88131dcdcf45570b21e025c907a35a642d22ef3592ad",
+    "compatibility_patch": "third_party/patches/llama-qwen-normal-end-tag.patch",
+    "patch_sha256": "3a91da9cec8f4560e9cc1aa4dfb33ad24099dd9bd4c061fc8725b0b2a5f0b83d",
+    "followup_patch": "third_party/patches/llama-qwen-declared-end-token.patch",
+    "followup_patch_sha256": "fdf8ca351e3c4037a221e4bd4ba14079f7459e0bedf14f42870e718bd6841395",
+    "patched_source_tree_sha256": "a6a3d54883e73e39446afe56685a07796a118fb403b9607453d2227ee2e883f3",
+    "license": "MIT"
+  }
+}

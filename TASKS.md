@@ -74,9 +74,11 @@ Every row of [SPEC §16](SPEC.md#16-acceptance-and-implementation-gates) must be
   Implement checked arithmetic, bounded spans, errors, immutable buffers, generation-tagged handles, monotonic clocks and cancellable queues. Test overflow, allocation failure, stale IDs, recycling and shutdown with producers blocked.
   Evidence — 2026-12-04 · MSVC 19.42.34435 / Windows SDK 10.0.22621 · mock Debug and Release, CTest T03 core suite; compiler `/analyze` and `/fsanitize=address` focused executables · checked arithmetic, allocation failure, stale handle reuse, cancellation and blocked-producer shutdown passed. Logs and binaries under ignored `out/`.
 
-- [ ] **T04 · Load one stock model**\
+- [x] **T04 · Load one stock model**\
   Needs T02, T03 · `gpu` · `src/inference/backend/`, `benchmarks/inference/`\
   Pin llama.cpp and a provisional GGUF manifest. Verify model, template, tokenizer and hashes before load. Compare token IDs, rendered boundaries and reference outputs. Reject mismatches and record exact build and device information.
+  Evidence — 2026-12-05 · llama.cpp `8b8de44`, Qwen2.5-Coder-7B Q4_K_M SHA-256 `509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c` · MSVC 19.42.34435, SDK 10.0.22621, CUDA 13.3.33, RTX 4070 SUPER 12 GB, driver 610.88 · CUDA Release T04 5/5, mock Debug and Release 8/8 each; stock and adapter matched the plain reference output. Manifests and reproduction: `benchmarks/inference/`; logs: `out/T04 final build.log` and `out/T04 inputs/`.
+  Limitations — The stock tokenizer misclassifies ordinary `</s>` and the GGUF tool template differs from the publisher reference. The adapter rejects the stock tokenizer, uses two tracked compatibility patches and the verified publisher template, and supports only trusted plain fixtures. The initial first-patch-only declared-EOS test failed; the follow-up regression passes. The model remains experimental: tool prompts, other model families and full-device placement are unqualified. The upstream Visual Studio unity build reports MSB8027; its two matching source names have separate compilation paths.
 
 - [ ] **T05 · Audit device placement and capacity**\
   Needs T04 · `gpu` · `benchmarks/inference/`, `src/inference/backend/`\

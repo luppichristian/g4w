@@ -1,0 +1,14 @@
+diff --git a/src/llama-vocab.cpp b/src/llama-vocab.cpp
+--- a/src/llama-vocab.cpp
++++ b/src/llama-vocab.cpp
+@@ -3289,7 +3289,9 @@ void llama_vocab::impl::load(const llama_model_loader & ml, const LLM_KV & llm_k
+                     || t.first == "<end_of_turn>"
+                     || t.first == "<|endoftext|>"
+                     || (t.first == "</s>" && (pre_type != LLAMA_VOCAB_PRE_TYPE_QWEN2 ||
+-                                               (attr & LLAMA_TOKEN_ATTR_CONTROL))) // paddleocr
++                                               (attr & LLAMA_TOKEN_ATTR_CONTROL) ||
++                                               t.second == special_eos_id || t.second == special_eot_id ||
++                                               t.second == special_eom_id)) // paddleocr
+                     || t.first == "<|eom_id|>"
+                     || t.first == "<EOT>"
+                     || t.first == "_<EOT>"
