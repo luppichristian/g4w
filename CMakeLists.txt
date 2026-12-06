@@ -113,6 +113,17 @@ g4w_owned_target(g4w)
 target_link_libraries(g4w PRIVATE g4w_harness g4w_inference)
 
 enable_testing()
+add_executable(g4w_trace_exec benchmarks/harness/trace_exec.c)
+g4w_owned_target(g4w_trace_exec)
+target_include_directories(g4w_trace_exec PRIVATE "${PROJECT_SOURCE_DIR}/src/harness/tools")
+target_link_libraries(g4w_trace_exec PRIVATE g4w_harness)
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+  add_test(NAME evaluation_trace COMMAND "${CMAKE_COMMAND}" -E env
+    "G4W_TRACE_EXEC=$<TARGET_FILE:g4w_trace_exec>" "${Python3_EXECUTABLE}"
+    "${PROJECT_SOURCE_DIR}/tests/integration/test_evaluation_trace.py")
+  set_tests_properties(evaluation_trace PROPERTIES LABELS "T08;eval" TIMEOUT 90)
+endif()
 add_executable(g4w_host_process_test tests/unit/host_process.c)
 g4w_owned_target(g4w_host_process_test)
 target_include_directories(g4w_host_process_test PRIVATE "${PROJECT_SOURCE_DIR}/src/harness/tools")

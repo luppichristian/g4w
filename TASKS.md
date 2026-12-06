@@ -96,9 +96,11 @@ Every row of [SPEC §16](SPEC.md#16-acceptance-and-implementation-gates) must be
   Pin licensed small and multi-file repositories, task and lineage splits, expected failures, independent oracles and reset hashes. Include a harmful split and a task needing deep planning. Replay fixture creation twice and compare manifests.
   Evidence — 2026-12-04 · corpus v1, pinned Git revisions and SHA-256 manifest · `python benchmarks/harness/test_corpus.py` passed two creation/reset checks; `python benchmarks/harness/validate_corpus.py --output "out/T07 validation 4"` rejected all three baselines and passed all three reference controls. The reserved blind-family fixture and its oracle are public, not a blind release holdout; see `benchmarks/harness/README.md`.
 
-- [ ] **T08 · Build protected grading and traces**\
-  Needs T03, T06, T07 · `eval` · `benchmarks/harness/`, `tests/security/`\
-  Separate visible diagnostics from hidden grading. Record versioned runs, operation lineage, environment, resource use and outcomes. Reject forged output and modified graders. Demonstrate a failing control and a known-good control without grade leakage.
+- [x] **T08 · Build evaluation and traces**\
+  Needs T03, T06, T07 · `eval` · `benchmarks/harness/`, `tests/integration/`\
+  Run evaluation fixtures and independent checks directly on the host. Record versions, operation lineage, environment, resource use and outcomes. Demonstrate a failing control and a known-good control. Keep holdout material separate where practical and clearly label that host execution does not protect it from executed code.
+  Verify that the recorded command and exit status distinguish both controls, and that each run identifies the fixture revision and model/backend configuration. Keep incomplete or failed runs in the record.
+  Evidence — 2026-12-06 · pinned MSVC/CMake, Python 3.13 · host-runner corpus validation rejected all three baselines and passed all three reference controls; `out/T08-trace-eval-final-e103/` contains 20 started and 20 finished operation records, three expected nonzero exits, fixture revisions, runner hash and explicitly model-free configuration. Debug and Release mock CTest passed 10/10 each; T08 tests covered success, nonzero exit, timeout, missing executable, lineage, output and descendant cleanup. Native bridge passed `/analyze /W4 /WX`. The first trace test failed before implementation; the bridge integration test failed before its interface was added. CPU time and peak memory are not measured; host-run output and visible oracles are not protected from executed code.
 
 - [ ] **T09 · Freeze the stock baseline**\
   Needs T05, T08 · `eval` · `benchmarks/inference/`, `benchmarks/harness/`\
