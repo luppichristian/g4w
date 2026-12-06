@@ -10,6 +10,12 @@ g4w is a local Windows coding agent built around **deep recursive planning, alte
 4. Work in small, complete steps. Reproduce the defect or write a failing test, verify why it fails, implement the smallest coherent change, then test integration and failure handling. Keep moving within the requested scope. A task boundary is a checkpoint.
 5. Inspect the resulting diff and update the affected task with evidence. Do not rewrite requirements, weaken a gate or mark a simulation as a hardware result to make a task pass. Report remaining risks precisely. Local commits for completed g4w backlog tasks are authorized. Do not push, publish, acquire large weights, upload code or spend money without separate authorization.
 
+## Repository graph
+
+For codebase structure and relationships, consult the local Graphify graph when available: use `graphify query "<question>"`, `graphify explain "<symbol>"`, or `graphify path "<A>" "<B>"`. The report and visualization are in `graphify-out/`. The graph is a navigation aid: check current source and repository status for changes, missing coverage and consequential claims.
+
+The graph is generated locally and may be absent or stale in another checkout. If Graphify is installed, build its code-only graph with `graphify extract . --code-only`, generate the report with `graphify cluster-only . --no-label`, and refresh code with `graphify update .`. Code-only extraction does not index documents semantically; inspect PLAN, TASKS and SPEC directly. Respect skipped files and extractor limitations. Keep generated graph artifacts out of commits, and do not upload repository content without authorization.
+
 ## One commit per task
 
 Create **one separate local Git commit for each completed task** in [TASKS.md](TASKS.md), including research tasks. This applies to development of g4w itself. It gives the runtime no authority to commit in a user's workspace.
