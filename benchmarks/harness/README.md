@@ -38,3 +38,24 @@ tasks and an appropriate evaluation method are required before any blind or
 release claim. This small starter corpus cannot establish that
 recursive planning improves outcomes or calibrate release thresholds. Do not
 run untrusted candidate code with this validation script.
+
+## Stock baseline
+
+The frozen [protocol](p0_stock_protocol.json) and [results](p0_stock_baseline.json)
+record the direct P0 run. It did not meet its minimum: six generated patches
+failed `git apply --check` and three responses were incomplete under the 512-token
+cap. The visible fixtures and deterministic repeated trials cannot establish
+general model quality. The earlier v1 run is retained separately as invalid:
+its prompt did not identify the files the evaluator allowed it to edit.
+
+With the pinned tools, stock executable, model and authored controls already
+available, use a Windows developer shell and a new output directory:
+
+```powershell
+py -3 benchmarks/harness/stock_baseline.py --output 'out/my stock baseline' --model 'out/models/qwen2.5-coder-7b-instruct-q4_k_m.gguf' --backend 'out/T04 stock cuda/bin/Release/llama-completion.exe' --runner 'out/pinned mock debug/Debug/g4w_trace_exec.exe' --controls 'out/T08-trace-eval-final-e103/results.json'
+```
+
+Paths may be changed to other copies with the pinned hashes. Each generation
+uses a fresh process, and any accepted patch and its oracle execute directly as
+the current user in generated fixture directories. The runner is not a security
+boundary. Preserve every attempt and the trace, including incomplete responses.

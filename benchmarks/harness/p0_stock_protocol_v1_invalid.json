@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "purpose": "Public fixture-only direct stock baseline; not a blind or release qualification",
+  "model_sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c",
+  "backend_commit": "8b8de44c287ae2390adbb7a6d7e251f514602c43",
+  "stock_executable_sha256": "5cdbaa3d4a176e8cb01546e680509a3d661f8abe7ba3fc00c7159895fb0dd2c5",
+  "trials_per_task": 3,
+  "seed": 42,
+  "temperature": 0,
+  "context_tokens": 4096,
+  "generation_tokens": 512,
+  "threads": 4,
+  "batch_tokens": 512,
+  "timeout_seconds": 120,
+  "warmup": "one separate fixed arithmetic completion; stock CLI warmup remains enabled for each process",
+  "comparison": "same model, backend, prompt, fixture, seed, limits and host; report paired task outcomes and all failed attempts",
+  "minimum_useful": "at least one passing attempt in each public task family, all authored reference controls pass, and no false success; report the measured latency distribution",
+  "censoring": "timeouts, token-limit completions, malformed patches, build failures and oracle failures count as failures and remain in the trace",
+  "limitations": "three repeated deterministic trials are correlated; visible public oracles are not a blind holdout; stock input embedding remains on CPU; generated fixture code executes with the user's account access"
+}

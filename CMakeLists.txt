@@ -102,6 +102,10 @@ g4w_owned_target(g4w_inference)
 target_link_libraries(g4w_inference PUBLIC g4w_core)
 target_link_libraries(g4w_inference PRIVATE bcrypt)
 if(G4W_WITH_LLAMA)
+  add_executable(g4w_stock_baseline benchmarks/inference/stock_baseline.c)
+  g4w_owned_target(g4w_stock_baseline)
+  target_include_directories(g4w_stock_baseline PRIVATE "${PROJECT_SOURCE_DIR}/src/inference/backend")
+  target_link_libraries(g4w_stock_baseline PRIVATE g4w_inference llama psapi)
   target_sources(g4w_inference PRIVATE src/inference/backend/stock.c)
   target_link_libraries(g4w_inference PRIVATE llama)
   # CUDA 13.3's driver loader requests LIBCMT despite its imported loader
@@ -123,6 +127,9 @@ if(Python3_Interpreter_FOUND)
     "G4W_TRACE_EXEC=$<TARGET_FILE:g4w_trace_exec>" "${Python3_EXECUTABLE}"
     "${PROJECT_SOURCE_DIR}/tests/integration/test_evaluation_trace.py")
   set_tests_properties(evaluation_trace PROPERTIES LABELS "T08;eval" TIMEOUT 90)
+  add_test(NAME stock_baseline_logic COMMAND "${Python3_EXECUTABLE}"
+    "${PROJECT_SOURCE_DIR}/tests/integration/test_stock_baseline.py")
+  set_tests_properties(stock_baseline_logic PROPERTIES LABELS "T09;eval")
 endif()
 add_executable(g4w_host_process_test tests/unit/host_process.c)
 g4w_owned_target(g4w_host_process_test)
@@ -173,6 +180,11 @@ if(G4W_WITH_LLAMA)
   target_link_libraries(g4w_declared_end_token_test PRIVATE g4w_inference llama)
   set(G4W_TEST_MODEL_PATH "" CACHE FILEPATH "Optional local verified model for T04 hardware test")
   if(G4W_TEST_MODEL_PATH)
+    add_test(NAME stock_baseline_probe COMMAND "${CMAKE_COMMAND}"
+      "-DPROBE=$<TARGET_FILE:g4w_stock_baseline>" "-DMODEL=${G4W_TEST_MODEL_PATH}"
+      "-DOUTPUT=${PROJECT_BINARY_DIR}/stock-baseline-probe.txt"
+      -P "${PROJECT_SOURCE_DIR}/tests/integration/stock_baseline.cmake")
+    set_tests_properties(stock_baseline_probe PROPERTIES LABELS "T09;gpu;hardware")
     add_test(NAME tensor_audit_control COMMAND "${CMAKE_COMMAND}"
       "-DAUDIT=$<TARGET_FILE:g4w_tensor_audit>" "-DMODEL=${G4W_TEST_MODEL_PATH}"
       -P "${PROJECT_SOURCE_DIR}/tests/integration/tensor_audit.cmake")

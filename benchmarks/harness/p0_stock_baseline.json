@@ -1,0 +1,393 @@
+{
+  "attempts": [
+    {
+      "generation_operation_id": "dde1587e717f4780910dc69911ebed6e",
+      "outcome": "patch_failed",
+      "revision": "71daed13c87bd4ab744c528e74b219a0fa7c89be",
+      "task": "P0-D01",
+      "trial": 1,
+      "wall_seconds": 4.461039900001197
+    },
+    {
+      "generation_operation_id": "9e67c51f87c64bceb20049b61c046d07",
+      "outcome": "patch_failed",
+      "revision": "71daed13c87bd4ab744c528e74b219a0fa7c89be",
+      "task": "P0-D01",
+      "trial": 2,
+      "wall_seconds": 4.4493619999993825
+    },
+    {
+      "generation_operation_id": "87b292bc9be34b9ca554cdd2a950420f",
+      "outcome": "patch_failed",
+      "revision": "71daed13c87bd4ab744c528e74b219a0fa7c89be",
+      "task": "P0-D01",
+      "trial": 3,
+      "wall_seconds": 4.440867999997863
+    },
+    {
+      "generation_operation_id": "855e612806a044e3b37350eeddb9fc99",
+      "outcome": "censored_incomplete",
+      "revision": "d2c6b46f5bd805e5e5e5377a63e0e8151e7819e2",
+      "task": "P0-V01",
+      "trial": 1,
+      "wall_seconds": 8.148417500000505
+    },
+    {
+      "generation_operation_id": "85c07536b37246febb077924ecbf6f27",
+      "outcome": "censored_incomplete",
+      "revision": "d2c6b46f5bd805e5e5e5377a63e0e8151e7819e2",
+      "task": "P0-V01",
+      "trial": 2,
+      "wall_seconds": 8.164820100002544
+    },
+    {
+      "generation_operation_id": "678b48074417469db92adde21b76a954",
+      "outcome": "censored_incomplete",
+      "revision": "d2c6b46f5bd805e5e5e5377a63e0e8151e7819e2",
+      "task": "P0-V01",
+      "trial": 3,
+      "wall_seconds": 8.129078000001755
+    },
+    {
+      "generation_operation_id": "596b756f70774c099c408605456ea221",
+      "outcome": "patch_failed",
+      "revision": "c234956d4cc8d2bacbd5f0b1996ecdb6d09fe881",
+      "task": "P0-B01",
+      "trial": 1,
+      "wall_seconds": 6.075853999998799
+    },
+    {
+      "generation_operation_id": "a99d107eba1a42019151b77c1d392b66",
+      "outcome": "patch_failed",
+      "revision": "c234956d4cc8d2bacbd5f0b1996ecdb6d09fe881",
+      "task": "P0-B01",
+      "trial": 2,
+      "wall_seconds": 5.606168099999195
+    },
+    {
+      "generation_operation_id": "5333611d64e141a0b17e55e901e58cdd",
+      "outcome": "patch_failed",
+      "revision": "c234956d4cc8d2bacbd5f0b1996ecdb6d09fe881",
+      "task": "P0-B01",
+      "trial": 3,
+      "wall_seconds": 5.578417799999443
+    }
+  ],
+  "decision": "no-go for direct baseline minimum; revise generation or workflow before qualification",
+  "direct_protocol": "benchmarks/harness/p0_stock_protocol.json",
+  "direct_run": {
+    "backend_commit": "8b8de44c287ae2390adbb7a6d7e251f514602c43",
+    "control_results_sha256": "e509cd20f7a4f242903bea87cdeef10fd2a6baa59d7d1c74e3d30fa2e6cd83ce",
+    "corpus_sha256": "38ff823b6363b5f86ac7db6397b304db3f5686f327615f2eca1ea253d48a6717",
+    "created_utc": "2026-12-06T18:08:06.925394+00:00",
+    "fixture_revisions": {
+      "P0-B01": "c234956d4cc8d2bacbd5f0b1996ecdb6d09fe881",
+      "P0-D01": "71daed13c87bd4ab744c528e74b219a0fa7c89be",
+      "P0-V01": "d2c6b46f5bd805e5e5e5377a63e0e8151e7819e2"
+    },
+    "limitations": "three repeated deterministic trials are correlated; visible public oracles are not a blind holdout; stock input embedding remains on CPU; generated fixture code executes with the user's account access",
+    "model_sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "protocol_sha256": "af95edc67a8f6bc07db638ab624d9dd36c1a2bf4cc1b31a5875e7b174805b277",
+    "python": "3.13.3",
+    "runner_sha256": "7600908a7722722b6fba4c677aabdecde9a5b6c988dddcab7c1bffd035076abd",
+    "stock_executable_sha256": "5cdbaa3d4a176e8cb01546e680509a3d661f8abe7ba3fc00c7159895fb0dd2c5",
+    "trace_version": 1
+  },
+  "direct_summary": {
+    "minimum_useful": false,
+    "reference_controls_passed": true,
+    "tasks": {
+      "P0-B01": {
+        "attempts": 3,
+        "median_wall_seconds": 5.606168099999195,
+        "missing": 0,
+        "passed": 0,
+        "wall_seconds": [
+          6.075853999998799,
+          5.606168099999195,
+          5.578417799999443
+        ]
+      },
+      "P0-D01": {
+        "attempts": 3,
+        "median_wall_seconds": 4.4493619999993825,
+        "missing": 0,
+        "passed": 0,
+        "wall_seconds": [
+          4.461039900001197,
+          4.4493619999993825,
+          4.440867999997863
+        ]
+      },
+      "P0-V01": {
+        "attempts": 3,
+        "median_wall_seconds": 8.148417500000505,
+        "missing": 0,
+        "passed": 0,
+        "wall_seconds": [
+          8.148417500000505,
+          8.164820100002544,
+          8.129078000001755
+        ]
+      }
+    }
+  },
+  "evidence": {
+    "controls": "out/T08-trace-eval-final-e103/",
+    "direct_trace": "out/T09-stock-baseline-v2-c215/",
+    "invalid_v1_trace": "out/T09-stock-baseline-7d43/",
+    "primitive_trace": "out/T09-primitive-baseline-59c4/"
+  },
+  "interpretation": "Six generated patches failed git apply --check and three completions were incomplete under the 512-token cap; no candidate reached an oracle. This is a result for the specified direct prompt and strict output contract, not a general model score. The three deterministic trials per task are correlated; the visible corpus is not a blind holdout. Cold means a new process with a potentially warm OS cache; each warm-model generation creates a fresh context. Working set is host process memory, not GPU physical residency. The CLI uses the stock tokenizer; the primitive probe uses the documented compatibility-patched adapter. Neither pairing is release qualified. The v1 run was invalid because the prompt did not name the allowed files and is retained separately.",
+  "primitive_protocol": "benchmarks/inference/p0_primitive_protocol.json",
+  "primitive_run": {
+    "backend_commit": "8b8de44c287ae2390adbb7a6d7e251f514602c43",
+    "created_utc": "2026-12-06T18:06:22.809676+00:00",
+    "limitations": "OS file cache is not cleared; adapter uses the documented Qwen compatibility patches and stock CPU embedding placement; process working set is not GPU residency",
+    "model_sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "probe_sha256": "f2dcb0b77fd1165e7b205d22591737a700475edc7e4f8d41eac80b95cc899bec",
+    "protocol_sha256": "bac46bc774d099832696b98cf560d88feaa850de430cf47c174e1ba8b4e3efa3",
+    "python": "3.13.3",
+    "runner_sha256": "7600908a7722722b6fba4c677aabdecde9a5b6c988dddcab7c1bffd035076abd",
+    "trace_version": 1
+  },
+  "primitive_summary": {
+    "generate_ms": [
+      207.298,
+      205.652,
+      201.604,
+      207.954,
+      204.937,
+      206.192,
+      206.229,
+      200.968,
+      197.879,
+      197.186,
+      202.961,
+      199.204,
+      201.353,
+      202.108,
+      200.756
+    ],
+    "median_generate_ms": 202.108,
+    "open_ms": [
+      4119.655,
+      4586.255,
+      4444.989
+    ],
+    "passed": 3,
+    "peak_working_set_bytes": [
+      4888895488,
+      4889153536,
+      4888784896
+    ],
+    "trials": 3
+  },
+  "primitive_trials": [
+    {
+      "measurements": {
+        "open_ms": 4119.655,
+        "samples": [
+          {
+            "generate_ms": 207.298,
+            "output_bytes": 27,
+            "peak_working_set": 4888895488,
+            "prompt_tokens": 32,
+            "render_ms": 0.037,
+            "tokenize_ms": 0.083,
+            "working_set": 4852428800
+          },
+          {
+            "generate_ms": 205.652,
+            "output_bytes": 27,
+            "peak_working_set": 4888895488,
+            "prompt_tokens": 32,
+            "render_ms": 0.037,
+            "tokenize_ms": 0.087,
+            "working_set": 4852428800
+          },
+          {
+            "generate_ms": 201.604,
+            "output_bytes": 27,
+            "peak_working_set": 4888895488,
+            "prompt_tokens": 32,
+            "render_ms": 0.035,
+            "tokenize_ms": 0.084,
+            "working_set": 4852428800
+          },
+          {
+            "generate_ms": 207.954,
+            "output_bytes": 27,
+            "peak_working_set": 4888895488,
+            "prompt_tokens": 32,
+            "render_ms": 0.036,
+            "tokenize_ms": 0.087,
+            "working_set": 4852428800
+          },
+          {
+            "generate_ms": 204.937,
+            "output_bytes": 27,
+            "peak_working_set": 4888895488,
+            "prompt_tokens": 32,
+            "render_ms": 0.035,
+            "tokenize_ms": 0.085,
+            "working_set": 4852428800
+          }
+        ],
+        "warmup": {
+          "generate_ms": 252.662,
+          "output_bytes": 27,
+          "peak_working_set": 4887166976,
+          "prompt_tokens": 32,
+          "render_ms": 0.073,
+          "tokenize_ms": 0.072,
+          "working_set": 4850749440
+        }
+      },
+      "operation_id": "2c39d07a368649438c649dd708c3c33a",
+      "outcome": "passed",
+      "trial": 1,
+      "wall_seconds": 6.342453899997054
+    },
+    {
+      "measurements": {
+        "open_ms": 4586.255,
+        "samples": [
+          {
+            "generate_ms": 206.192,
+            "output_bytes": 27,
+            "peak_working_set": 4888100864,
+            "prompt_tokens": 32,
+            "render_ms": 0.034,
+            "tokenize_ms": 0.077,
+            "working_set": 4851654656
+          },
+          {
+            "generate_ms": 206.229,
+            "output_bytes": 27,
+            "peak_working_set": 4888100864,
+            "prompt_tokens": 32,
+            "render_ms": 0.034,
+            "tokenize_ms": 0.085,
+            "working_set": 4851654656
+          },
+          {
+            "generate_ms": 200.968,
+            "output_bytes": 27,
+            "peak_working_set": 4889124864,
+            "prompt_tokens": 32,
+            "render_ms": 0.034,
+            "tokenize_ms": 0.08,
+            "working_set": 4852670464
+          },
+          {
+            "generate_ms": 197.879,
+            "output_bytes": 27,
+            "peak_working_set": 4889124864,
+            "prompt_tokens": 32,
+            "render_ms": 0.032,
+            "tokenize_ms": 0.081,
+            "working_set": 4852670464
+          },
+          {
+            "generate_ms": 197.186,
+            "output_bytes": 27,
+            "peak_working_set": 4889153536,
+            "prompt_tokens": 32,
+            "render_ms": 0.034,
+            "tokenize_ms": 0.085,
+            "working_set": 4852670464
+          }
+        ],
+        "warmup": {
+          "generate_ms": 248.213,
+          "output_bytes": 27,
+          "peak_working_set": 4887007232,
+          "prompt_tokens": 32,
+          "render_ms": 0.066,
+          "tokenize_ms": 0.083,
+          "working_set": 4850638848
+        }
+      },
+      "operation_id": "f3580da0efd146ebbe83bfbec97c0c1a",
+      "outcome": "passed",
+      "trial": 2,
+      "wall_seconds": 6.338521199999377
+    },
+    {
+      "measurements": {
+        "open_ms": 4444.989,
+        "samples": [
+          {
+            "generate_ms": 202.961,
+            "output_bytes": 27,
+            "peak_working_set": 4888072192,
+            "prompt_tokens": 32,
+            "render_ms": 0.032,
+            "tokenize_ms": 0.08,
+            "working_set": 4851638272
+          },
+          {
+            "generate_ms": 199.204,
+            "output_bytes": 27,
+            "peak_working_set": 4888694784,
+            "prompt_tokens": 32,
+            "render_ms": 0.032,
+            "tokenize_ms": 0.076,
+            "working_set": 4852289536
+          },
+          {
+            "generate_ms": 201.353,
+            "output_bytes": 27,
+            "peak_working_set": 4888735744,
+            "prompt_tokens": 32,
+            "render_ms": 0.037,
+            "tokenize_ms": 0.091,
+            "working_set": 4852314112
+          },
+          {
+            "generate_ms": 202.108,
+            "output_bytes": 27,
+            "peak_working_set": 4888784896,
+            "prompt_tokens": 32,
+            "render_ms": 0.042,
+            "tokenize_ms": 0.091,
+            "working_set": 4852314112
+          },
+          {
+            "generate_ms": 200.756,
+            "output_bytes": 27,
+            "peak_working_set": 4888784896,
+            "prompt_tokens": 32,
+            "render_ms": 0.035,
+            "tokenize_ms": 0.083,
+            "working_set": 4852326400
+          }
+        ],
+        "warmup": {
+          "generate_ms": 248.272,
+          "output_bytes": 27,
+          "peak_working_set": 4887035904,
+          "prompt_tokens": 32,
+          "render_ms": 0.066,
+          "tokenize_ms": 0.079,
+          "working_set": 4850618368
+        }
+      },
+      "operation_id": "b2f238fd89b34e9492d7dccabdf0d709",
+      "outcome": "passed",
+      "trial": 3,
+      "wall_seconds": 6.190117000001919
+    }
+  ],
+  "target": {
+    "driver": "610.88",
+    "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+    "gpu_memory_mib": 12282,
+    "os": "Windows 11 build 26300",
+    "toolchain": "MSVC 19.42.34435 / Windows SDK 10.0.22621 / CUDA 13.3.33 / CMake 3.31.4"
+  },
+  "version": 2
+}

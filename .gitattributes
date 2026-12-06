@@ -2,3 +2,5 @@
 /benchmarks/harness/oracles/*.c text eol=lf
 /benchmarks/harness/reference/*.c text eol=lf
 /third_party/patches/*.patch text eol=lf
+/benchmarks/harness/p0_stock_protocol*.json text eol=lf
+/benchmarks/inference/p0_primitive_protocol.json text eol=lf

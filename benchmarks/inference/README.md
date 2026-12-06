@@ -1,5 +1,21 @@
 # Experimental stock inference
 
+T09's [primitive protocol](p0_primitive_protocol.json) measures three fresh
+processes, one warmup and five subsequent generations per process with the
+compatibility-patched adapter. Each generation uses a fresh context. The frozen
+results and model/backend identification are in
+[the baseline record](../harness/p0_stock_baseline.json). Open times include
+verification and loading, but do not clear the operating system file cache;
+working-set measurements are host memory, not GPU residency. To repeat after
+building the CUDA release target, provide a new output directory:
+
+```powershell
+py -3 benchmarks/harness/primitive_baseline.py --output 'out/my primitive baseline' --model 'out/models/qwen2.5-coder-7b-instruct-q4_k_m.gguf' --probe 'out/cuda release/Release/g4w_stock_baseline.exe' --runner 'out/pinned mock debug/Debug/g4w_trace_exec.exe'
+```
+
+The protocol pins the probe executable hash; a different build needs a new,
+explicitly versioned protocol and cannot silently replace these measurements.
+
 T04 uses the pinned [provisional manifest](qwen-provisional.json). It records
 the source archive, official model, tokenizer and template digests. The
 tokenizer range covers all consecutive serialized `tokenizer.ggml.*` metadata
