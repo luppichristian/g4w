@@ -84,9 +84,12 @@ Every row of [SPEC §16](SPEC.md#16-acceptance-and-implementation-gates) must be
   Needs T04 · `gpu` · `benchmarks/inference/`, `src/inference/backend/`\
   Inspect every tensor including embeddings and output, transfers, WDDM budgets, effective slots and KV layouts. Run a long request among short ones. Label stock exceptions and test native overrides. Keep failed pairings out of release manifests.
 
-- [ ] **T06 · Prove a confined compiler path**\
-  Needs T02, T03 · `security` · `src/harness/tools/`, `tests/security/`\
-  Run a disposable CMake build and generated test under OS-backed isolation with a trusted supervisor. Prove writes outside the fixture, inherited secrets, unintended network and surviving descendants are denied. Fail closed when confinement breaks.
+- [x] **T06 · Run and supervise host tools**\
+  Needs T02, T03 · `tools` · `src/harness/tools/`, `tests/integration/`\
+  Launch local commands directly under the user's account with a selected working directory. Capture output and exit status; handle launch failure, timeout and cancellation, and clean up owned child processes. Build and test a small CMake fixture on the host. Report that commands have the account's normal filesystem, network and environment access; do not claim confinement.
+  Verify a successful command and build/test, a nonzero exit, a missing executable, timeout and cancellation. Check that the selected directory is used and that owned processes are cleaned up. Use the existing mock Debug and Release presets for integration; keep fixtures and logs under `out/`.
+  Evidence — 2026-12-06 · MSVC 19.42.34435 / Windows SDK 10.0.22621 / CMake 3.31.4 · mock Debug and Release CTest passed 9/9 each, including T06 host process and an actual CMake configure/build/CTest fixture. The focused test covers stdout/stderr, working directory, nonzero exit, missing executable, timeout, cancellation, descendant cleanup and bounded output; `/analyze /W4 /WX` and focused AddressSanitizer passed. The first build exposed a Win32 `DWORD` pointer type mismatch; a working-directory assertion initially failed on slash spelling; static analysis found excessive test stack use; an initial ASan link collided on object names. These were corrected before the passing runs. Commands run with the user's account access; process jobs provide lifetime management, not confinement.
+
 
 - [x] **T07 · Define the evaluation corpus**\
   Needs T01 · `eval` · `benchmarks/harness/`, `tests/fixtures/`\

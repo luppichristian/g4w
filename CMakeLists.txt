@@ -93,7 +93,7 @@ endfunction()
 add_library(g4w_core STATIC src/core/bootstrap.c src/core/primitives.c
   src/core/buffer.c src/core/handles.c src/core/queue.c)
 g4w_owned_target(g4w_core)
-add_library(g4w_harness STATIC src/harness/bootstrap.c)
+add_library(g4w_harness STATIC src/harness/bootstrap.c src/harness/tools/host_process.c)
 g4w_owned_target(g4w_harness)
 target_link_libraries(g4w_harness PUBLIC g4w_core)
 add_library(g4w_inference STATIC src/inference/bootstrap.c src/inference/backend/model_verify.c
@@ -113,6 +113,13 @@ g4w_owned_target(g4w)
 target_link_libraries(g4w PRIVATE g4w_harness g4w_inference)
 
 enable_testing()
+add_executable(g4w_host_process_test tests/unit/host_process.c)
+g4w_owned_target(g4w_host_process_test)
+target_include_directories(g4w_host_process_test PRIVATE "${PROJECT_SOURCE_DIR}/src/harness/tools")
+target_link_libraries(g4w_host_process_test PRIVATE g4w_harness)
+add_test(NAME host_process COMMAND g4w_host_process_test "${PROJECT_BINARY_DIR}"
+  "${CMAKE_COMMAND}" "${CMAKE_CTEST_COMMAND}" "${PROJECT_SOURCE_DIR}/tests/fixtures/host_build")
+set_tests_properties(host_process PROPERTIES LABELS "T06;tools" TIMEOUT 180)
 add_test(NAME bootstrap_smoke COMMAND "${CMAKE_COMMAND}"
   "-DG4W_EXECUTABLE=$<TARGET_FILE:g4w>" -P "${PROJECT_SOURCE_DIR}/tests/smoke.cmake")
 set_tests_properties(bootstrap_smoke PROPERTIES LABELS "T01;core")

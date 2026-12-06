@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.31.4)
+project(g4w_host_fixture C)
+enable_testing()
+add_executable(host_fixture main.c)
+add_test(NAME host_fixture COMMAND host_fixture)
