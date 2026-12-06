@@ -1,7 +1,7 @@
 # g4w first release plan
 
 **Target** · First usable local Windows coding agent, operating directly in the user's chosen project and on their machine.\
-**Direction change** · The user removed isolated workspaces and OS sandboxing from the plan. [SPEC.md v2.5](SPEC.md) still requires them; that specification has not been revised in this documentation-only change. The direct-host plan below supersedes those conflicting requirements for planning and requires a later specification update before the documents agree.\
+**Execution model** · g4w edits the chosen project and runs tools directly under the user's account. OS sandboxing and separate workspaces are not required.\
 **Execution** · [TASKS.md](TASKS.md) holds status and dependencies. [AGENTS.md](AGENTS.md) tells contributors how to work. Each completed backlog task gets its own local Git commit with its task ID, changes and verification evidence.
 
 ## 1. What a user must be able to do
@@ -51,7 +51,7 @@ These are planned ownership boundaries inside the targets defined by §2. Start 
 
 ## 3. Delivery sequence
 
-The task graph permits independent work where dependencies allow it. Use fixtures to test behavior without requiring a separate execution workspace. The current §16 security rows still describe the old isolation model and must be reconciled in a future specification revision.
+The task graph permits independent work where dependencies allow it. Use fixtures to test behavior without requiring a separate execution workspace.
 
 | Stage | Tasks | Demonstration and decision |
 |---|---|---|
@@ -70,7 +70,7 @@ The task graph permits independent work where dependencies allow it. Use fixture
 
 **What may overlap.** Start build, fixture design and stock-backend inspection early. Once the operation vocabulary stabilizes, storage, providers and CLI work can proceed alongside offline training. Serialize GPU experiments on the reference card. Reuse P1's native adapter and graph. Replace temporary in-memory storage behind its interface and run the same contract suite against both stores.
 
-**What can block shipping.** A failed full-device qualification blocks that model/backend pairing. No available pairing, no verified end-to-end workflow or missing evidence for the direct-host contract blocks release. Report the unresolved specification mismatch; do not describe host execution as confined. A research failure alone cannot force an unqualified model into the product.
+**What can block shipping.** A failed full-device qualification blocks that model/backend pairing. No available pairing, no verified end-to-end workflow or missing evidence for the direct-host contract blocks release. Do not describe host execution as confined. A research failure alone cannot force an unqualified model into the product.
 
 ## 4. Qualification and evaluation
 
@@ -92,7 +92,7 @@ Use §15 configurations A–G. Measure stock basic versus stock recursive first.
 
 ### Evidence and packaging
 
-Keep a release matrix keyed by the task, test, exact build, model and provider hashes, fixture revision, command, outcome and redacted evidence location. Record the unresolved §16 specification differences. Store large private traces outside version control. A mock run can demonstrate a contract. Hardware, provider interoperability and the 24–72 hour soak require the actual target environment. Invalidate affected records when inputs change.
+Keep a release matrix keyed by the task, test, exact build, model and provider hashes, fixture revision, command, outcome and redacted evidence location. Store large private traces outside version control. A mock run can demonstrate a contract. Hardware, provider interoperability and the 24–72 hour soak require the actual target environment. Invalidate affected records when inputs change.
 
 Deliver a reproducible x64 archive with runtime dependencies, approved provider launchers, profiles, skills, example configuration, model manifest, licenses, checksums and quick start. Use explicit model acquisition and local import. Keep weights outside the archive by default. Test installation, upgrade from a previous candidate, backup, rollback, interrupted migration, history export and removal while preserving user repositories. Give the user clear instructions for missing prerequisites and unsupported integrations.
 
