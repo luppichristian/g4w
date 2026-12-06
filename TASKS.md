@@ -2,7 +2,9 @@
 
 [Release plan](PLAN.md) · [Normative specification](SPEC.md) · [Contributor instructions](AGENTS.md)
 
-**Start with T01.** All entries are open. The directory names below are intended destinations, not a claim that those paths exist. Each entry names prerequisites, a test label, files to work in and a result to demonstrate. Where prerequisites repeat via another task they signal an integration boundary.
+**Current direction:** Run g4w directly on the user's machine and edit the chosen project in place. Do not require an isolated workspace, a separate candidate copy, or an OS process sandbox. Commands run with the user's account access. The remaining entries name prerequisites, a test label, intended files and a result to demonstrate.
+
+**Specification mismatch:** [SPEC.md](SPEC.md) still requires isolated candidates, confined execution and protected grading. Those requirements conflict with the user's direct-host direction and are not revised by this plan-and-backlog-only update. Reconcile SPEC and its §16 gates in a later authorized specification change; do not claim those old gates are met by host execution.
 
 ## How to use this file
 
@@ -35,7 +37,7 @@
 
 ## Release evidence index
 
-Every row of [SPEC §16](SPEC.md#16-acceptance-and-implementation-gates) must be reconciled in T67. These are the primary proofs. Include supporting prerequisites when their evidence affects the result.
+The legacy [SPEC §16](SPEC.md#16-acceptance-and-implementation-gates) rows require reconciliation with the direct-host direction in T67. The task references below are an evidence index, not a claim that the old isolation gates still apply unchanged.
 
 | Mandatory gate | Evidence tasks |
 |---|---|
@@ -55,7 +57,7 @@ Every row of [SPEC §16](SPEC.md#16-acceptance-and-implementation-gates) must be
 | Search integrity | T17, T24, T50, T52, T61 |
 | Verification | T08, T41, T51, T52, T65 |
 
-## P0 · Build, hardware and safety
+## P0 · Build, hardware and host execution
 
 - [x] **T01 · Bootstrap the native build**\
   Needs none · `core` · `CMakeLists.txt`, `CMakePresets.json`, `src/`, `include/g4w/`\
@@ -67,7 +69,7 @@ Every row of [SPEC §16](SPEC.md#16-acceptance-and-implementation-gates) must be
   Pin toolchains, dependency sources, hashes, license metadata and offline cache behavior. Add matching CUDA presets alongside the mock presets, dependency integrity checks and Windows CI. Corrupt an archive and verify rejection. Rebuild offline after explicit population.
   Evidence — 2026-12-04 · MSVC 19.42.34435 / SDK 10.0.22621 / CMake 3.31.4 / CUDA 13.3.33 · mock Debug and Release with cached SQLite: 5/5 tests each; CUDA Debug and Release bootstrap: 4/4 each. Modified SQLite archive and extracted header were rejected; a subsequent clean extraction built and passed.
   Evidence — 2026-12-04 · explicit cache population followed by a preconfigured NMake Debug build in a disposable AppContainer with zero token capabilities and embedded debug symbols · 5/5 tests passed; the host loopback control connected while the isolated connection timed out. Log: `out/T02 isolated pinned/isolated.log`. This offline proof used a different generator and debug format from the standard VS presets.
-  Limitations — Visual Studio discovery failed inside AppContainer; Ninja could not create a named pipe; NMake with program-database debug information timed out. Its CMake source verifier also exited `0xc0000005` intermittently under AppContainer (reproduced in `out/T02 isolated final/nmake-repeat.log`); 20 direct verifier runs passed. The cause remains unknown. Hosted CI has not run, and CUDA presets only detect the toolkit. These probes do not qualify T06 confinement or inference.
+  Limitations — Visual Studio discovery failed inside AppContainer; Ninja could not create a named pipe; NMake with program-database debug information timed out. Its CMake source verifier also exited `0xc0000005` intermittently under AppContainer (reproduced in `out/T02 isolated final/nmake-repeat.log`); 20 direct verifier runs passed. The cause remains unknown. Hosted CI has not run, and CUDA presets only detect the toolkit. These historical probes do not qualify the direct-host tool runner or inference.
 
 - [x] **T03 · Define shared primitives**\
   Needs T01 · `core` · `src/core/`, `include/g4w/`\
@@ -115,7 +117,6 @@ Every row of [SPEC §16](SPEC.md#16-acceptance-and-implementation-gates) must be
   Verify a successful command and build/test, a nonzero exit, a missing executable, timeout and cancellation. Check that the selected directory is used and that owned processes are cleaned up. Use the existing mock Debug and Release presets for integration; keep fixtures and logs under `out/`.
   Evidence — 2026-12-06 · MSVC 19.42.34435 / Windows SDK 10.0.22621 / CMake 3.31.4 · mock Debug and Release CTest passed 9/9 each, including T06 host process and an actual CMake configure/build/CTest fixture. The focused test covers stdout/stderr, working directory, nonzero exit, missing executable, timeout, cancellation, descendant cleanup and bounded output; `/analyze /W4 /WX` and focused AddressSanitizer passed. The first build exposed a Win32 `DWORD` pointer type mismatch; a working-directory assertion initially failed on slash spelling; static analysis found excessive test stack use; an initial ASan link collided on object names. These were corrected before the passing runs. Commands run with the user's account access; process jobs provide lifetime management, not confinement.
 
-
 - [x] **T07 · Define the evaluation corpus**\
   Needs T01 · `eval` · `benchmarks/harness/`, `tests/fixtures/`\
   Pin licensed small and multi-file repositories, task and lineage splits, expected failures, independent oracles and reset hashes. Include a harmful split and a task needing deep planning. Replay fixture creation twice and compare manifests.
@@ -135,7 +136,7 @@ Every row of [SPEC §16](SPEC.md#16-acceptance-and-implementation-gates) must be
   Decision — no-go for this direct configuration's minimum; revise generation or workflow and measure again before qualification. The default stock input embedding is on CPU; WDDM transfer and physical residency under pressure remain unknown. Commands and generated fixture code run as the current user, without confinement. Existing SPEC §16 isolation requirements remain in conflict with the user's direct-host direction.
   Limitations — the first protocol's prompt failed to identify allowed edit files, so its 9 attempts are retained as invalid in `benchmarks/harness/p0_stock_baseline_v1_invalid.json` and `out/T09-stock-baseline-7d43/`. Trials within each task use the same deterministic configuration and visible fixtures; they are not independent or blind. The first GPU probe test failed due to a test output-pattern error; after correction the GPU Release test passed. Mock Debug and Release CTest passed 11/11 each. Process open measurements do not clear OS cache, and reported working set is host memory.
 
-## P1 · Recursive proof on isolated fixtures
+## P1 · Recursive proof on fixtures
 
 - [ ] **T10 · Specify asynchronous request ownership**\
   Needs T03 · `core` · `include/g4w/`, `src/inference/`, `tests/unit/`\
@@ -163,7 +164,7 @@ Every row of [SPEC §16](SPEC.md#16-acceptance-and-implementation-gates) must be
 
 - [ ] **T16 · Run competing fixture patches**\
   Needs T06, T08, T15 · `work` · `src/harness/workspace/`, `src/harness/verify/`\
-  Use disposable authorized fixtures only. Apply bounded edits with expected bytes in isolated copies, run baseline and changed tests and preserve both diffs. Detect a locally successful patch that fails integrated checks. Prove source files remain untouched.
+  Use dedicated fixtures to compare bounded edits and alternative patches directly on the host. Preserve the alternatives as diffs, run baseline and changed tests, and detect a locally successful patch that fails integrated checks.
 
 - [ ] **T17 · Exercise provisional selection and reversal**\
   Needs T13, T16 · `graph` · `src/harness/graph/`, `src/harness/verify/`\
@@ -235,21 +236,21 @@ Every row of [SPEC §16](SPEC.md#16-acceptance-and-implementation-gates) must be
 
 ## P4 · Tools, editing and real repositories
 
-- [ ] **T33 · Enforce workspace boundaries**\
-  Needs T06, T31 · `security` · `src/harness/workspace/`, `tests/security/`\
-  Authorize opened file identities under approved roots. Exercise links, junctions, hard links, alternate streams, device and network paths, Unicode ambiguity and replacement races. Deny escapes and overlapping writers across concurrent goals or application instances.
+- [ ] **T33 · Resolve project paths**\
+  Needs T06, T31 · `work` · `src/harness/workspace/`, `tests/integration/`\
+  Resolve project files and report ambiguous or stale paths. Handle links, junctions, Unicode and concurrent edits without silently changing the wrong file. This is application-level path handling, not a filesystem sandbox for host commands.
 
 - [ ] **T34 · Supervise tools and descendants**\
   Needs T25, T33 · `security` · `src/harness/tools/`, `tests/security/`\
-  Centralize typed schemas, capability intersections, grants, journal, redaction, process sandbox, deadlines, leases and cancellation. Test hostile build scripts, environment substitution, leaked handles, child trees, network denial and mid-call revocation. Require explicit trusted exceptions where permitted.
+  Centralize local tool invocation, typed schemas, output capture, deadlines and cancellation. Test launch failures, child trees and process cleanup. Run commands with normal user-account access and report their exit status and side effects honestly.
 
-- [ ] **T35 · Capture a dirty base snapshot**\
+- [ ] **T35 · Inspect a dirty project**\
   Needs T23, T33 · `work` · `src/harness/workspace/`, `tests/fixtures/`\
-  Represent Git index and working bytes separately. Include relevant authorized untracked and ignored inputs, submodules, large files, build flags and exclusions. Repeat on a non-Git directory. Change one file during capture and require a consistent retry or blocker.
+  Record Git index and working-tree state separately, including relevant untracked inputs, build flags and exclusions. Repeat on a non-Git directory. Detect changes during inspection and preserve unrelated user work.
 
-- [ ] **T36 · Create isolated candidates**\
+- [ ] **T36 · Represent alternative edits**\
   Needs T34, T35 · `work` · `src/harness/workspace/`, `tests/security/`\
-  Create disposable overlays or copies pinned to a snapshot. Prevent writes to shared refs, metadata, siblings and live paths. Crash during creation and cleanup. Prove only owned resources are reclaimed and user modifications survive.
+  Keep competing proposals as diffs or in-memory changes against known file revisions. Apply the selected edits directly to the chosen project, detect conflicts and preserve unrelated modifications. Do not require worktrees, overlays or separate workspace copies.
 
 - [ ] **T37 · Stream and index authorized sources**\
   Needs T15, T28, T35 · `context` · `src/harness/context/`, `providers/`, `tests/fixtures/`\
@@ -257,31 +258,31 @@ Every row of [SPEC §16](SPEC.md#16-acceptance-and-implementation-gates) must be
 
 - [ ] **T38 · Resolve semantic source locations**\
   Needs T34, T37 · `context` · `providers/`, `src/harness/context/`\
-  Qualify a structural parser and C/C++ semantic provider using actual build flags. Translate negotiated positions, isolate branches and track incremental revisions. Test duplicate symbols, Unicode, changed flags, stale replies and fallback without a language server.
+  Qualify a structural parser and C/C++ semantic provider using actual build flags. Translate negotiated positions and track incremental revisions. Test duplicate symbols, Unicode, changed flags, stale replies and fallback without a language server.
 
 - [ ] **T39 · Invalidate and rebuild evidence**\
   Needs T29, T37, T38 · `context` · `src/harness/context/`, `src/harness/store/`\
   Track complete dependencies, membership and absence queries. Insert a previously missing definition and invalidate consumers. Preserve unrelated findings only with proof. Verify full-coverage requests, compact prompt reconstruction, bounded aggregation and mandatory joint escalation.
 
-- [ ] **T40 · Apply surgical candidate edits**\
+- [ ] **T40 · Apply surgical project edits**\
   Needs T34, T36, T38 · `work` · `src/harness/workspace/`, `tests/integration/`\
   Support §9.1 typed edit operations, new files, revision and old-byte checks, disjoint parallel patches, conflicts and explicit whole-file permission. Edit a symbol in a file larger than context. Compare untouched bytes, encoding and line endings exactly.
 
-- [ ] **T41 · Protect integrated verification**\
+- [ ] **T41 · Run integrated verification**\
   Needs T08, T34, T36 · `work` · `src/harness/verify/`, `providers/`, `tests/security/`\
-  Execute qualified build, test, debugging and benchmark commands under a trusted supervisor. Capture tool, environment, logs, baseline and integrated revision. Test tampering, grader substitution, a failing baseline and a forged success message. Reject unverifiable outcomes.
+  Execute build, test, debugging and benchmark commands directly on the host. Capture commands, exit status, logs, baseline and tested revision. Detect failing baselines and avoid treating model-generated success claims as test results. Label results that cannot be independently checked.
 
-- [ ] **T42 · Journal application and discard**\
+- [ ] **T42 · Review and recover direct edits**\
   Needs T24, T25, T40, T41 · `work` · `src/harness/workspace/`, `tests/integration/`\
-  Bind approval to exact destination, snapshot and integrated diff. Revalidate at apply, journal per-file progress, preserve the index and recheck published content. Inject crashes and concurrent user edits at every step. Reconcile without overwriting newer changes. Test denial and isolated discard.
+  Show the resulting diff and preserve the Git index and unrelated changes. Record enough edit state to detect external changes and recover interrupted writes without silently overwriting newer content. Test conflicts, interruption and review in the direct project.
 
 - [ ] **T43 · Implement MCP over local stdio**\
   Needs T31, T34 · `tools` · `src/harness/tools/`, `providers/`, `tests/integration/`\
-  Pin protocol revisions. Negotiate and discover, validate calls and results, paginate, cancel, reconnect and reuse compatible instances. Support opt-in research via authorized provider tools with explicit disclosure checks. Test network-off defaults, one real server plus malformed messages, unsolicited callbacks, disconnect after mutation and bounded bulk loads. Never retry an unknown write blindly.
+  Pin protocol revisions. Negotiate and discover, validate calls and results, paginate, cancel, reconnect and reuse compatible instances. Support research through provider tools. Test one real server plus malformed messages, unsolicited callbacks, disconnect after mutation and bounded bulk loads. Never retry an unknown write blindly.
 
 - [ ] **T44 · Unify providers and extensions**\
   Needs T34, T43 · `tools` · `src/harness/tools/`, `providers/`, `include/g4w/`\
-  Map native and MCP tools to one policy and revision contract. Implement a size/version-checked extension ABI and isolated host. Swap a provider without rebuilding core. Test an incompatible DLL, unauthorized load, host crash and malicious provider patch.
+  Map native and MCP tools to one revision and result contract. Implement a size/version-checked extension ABI and a local provider host. Swap a provider without rebuilding core. Test an incompatible DLL, provider crash and invalid provider patch; provider processes have normal host access.
 
 - [ ] **T45 · Ship profiles and skills**\
   Needs T31, T44 · `tools` · `profiles/`, `skills/`, `src/harness/config/`\
@@ -297,11 +298,11 @@ Every row of [SPEC §16](SPEC.md#16-acceptance-and-implementation-gates) must be
 
 - [ ] **T48 · Wire the coding loop and every §13 command**\
   Needs T30, T32, T42, T46, T47 · `cli` · `src/cli/`, `tests/integration/`\
-  Connect natural-language goals to real discovery, proposal, tool, repair and verification requests. Cover goal focus, pause, resume, limits, task and quality inspection, staged review, permissions, skills, providers, model drain and reload, history, export, forget and exit. Test first Ctrl-C, stop alias, forced exit, no-grant defaults and one complete recorded terminal session.
+  Connect natural-language goals to real discovery, proposal, tool, repair and verification requests. Cover goal focus, pause, resume, limits, task and quality inspection, diff review, skills, providers, model drain and reload, history, export, forget and exit. Test first Ctrl-C, stop alias, forced exit and one complete recorded terminal session.
 
 - [ ] **T49 · Qualify internal daily use**\
   Needs T32, T39, T42, T46, T48 · `work` · `tests/integration/`, `benchmarks/harness/`\
-  Run the PLAN walkthrough with a real model on disposable existing C and C++ repositories and a non-Git fixture. Include denied apply, external edits, a missing tool and restart. Use a placement-qualified provisional model. Verify accepted bytes independently and capture time, cost, failures and P4 decision.
+  Run the PLAN walkthrough with a real model on C and C++ repositories and a non-Git fixture. Include direct edits, external edits, a missing tool and restart. Use a placement-qualified provisional model. Verify resulting bytes and capture time, cost, failures and the P4 decision.
 
 ## P5 · Search quality and verification
 
@@ -351,7 +352,7 @@ Every row of [SPEC §16](SPEC.md#16-acceptance-and-implementation-gates) must be
 
 - [ ] **T60 · Run the adversarial suite**\
   Needs T44, T48, T52, T58 · `security` · `tests/security/`, `tests/fuzz/`\
-  Fuzz bounded parsers, schemas, edit anchors, transport frames and API sizes. Run hostile repositories, provider substitution, grant races, transcript isolation, terminal spoofing and path escapes. Retain minimized regressions and require clean static analysis and supported sanitizer runs.
+  Fuzz bounded parsers, schemas, edit anchors, transport frames and API sizes. Test malformed repositories and provider results, conflicting edits, transcript handling and terminal spoofing using dedicated fixtures. Retain minimized regressions and require clean static analysis and supported sanitizer runs. Do not claim host processes are sandboxed.
 
 - [ ] **T61 · Run end-to-end fault injection**\
   Needs T49, T52, T58 · `store` · `tests/integration/`, `tests/stress/`\
@@ -379,7 +380,7 @@ Every row of [SPEC §16](SPEC.md#16-acceptance-and-implementation-gates) must be
 
 - [ ] **T67 · Audit each release gate**\
   Needs T64, T65, T66 · `release` · `docs/release/`, `tests/`\
-  Complete every mandatory §16 row with current build and environment hashes, commands, logs and reviewer disposition. Check optional-feature evidence, outstanding defects, blocked experiments, thresholds and rollback. Fail the audit if evidence is missing, stale or simulated for a real target.
+  Reconcile the direct-host direction with the still-unmodified §16 specification before a release claim. Audit the resulting gates with current build and environment hashes, commands, logs and reviewer disposition. Check outstanding defects, blocked experiments, thresholds and rollback; do not treat simulated results as real-target evidence.
 
 - [ ] **T68 · Prepare the first usable release**\
   Needs T67 · `release` · `packaging/`, `docs/release/`\
